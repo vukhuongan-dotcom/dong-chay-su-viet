@@ -1,0 +1,110 @@
+export type AudioMood = 'ambient' | 'battle';
+
+export type VisualMode =
+  | 'artwork'
+  | 'artwork-map'
+  | 'territory-map'
+  | 'dynasty-chart'
+  | 'tactical-battle'
+  | 'epilogue';
+
+export type MapStageId = 'van-lang' | 'au-lac' | 'bac-thuoc' | 'dai-viet';
+
+export type BattleId = 'bach-dang-938' | 'bach-dang-1288';
+
+export interface StoryCitation {
+  part: string;
+  chapter: string;
+  pageLabel: string;
+  sourcePage: number;
+  verbatimQuote: string;
+}
+
+export interface StoryScene {
+  id: string;
+  index: number;
+  eraId: string;
+  eraLabel: string;
+  yearLabel: string;
+  title: string;
+  subtitle: string;
+  narrative: string;
+  visualMode: VisualMode;
+  artworkSrc?: string;
+  artworkAlt?: string;
+  mapStage?: MapStageId;
+  battleId?: BattleId;
+  featuredEntityIds: string[];
+  audioMood: AudioMood;
+  citation: StoryCitation;
+}
+
+export interface HistoricalEntity {
+  id: string;
+  name: string;
+  title: string;
+  era: string;
+  years: string;
+  roleSummary: string;
+  highlights: string[];
+  quote: string;
+  sourcePage: number;
+  citationLabel: string;
+}
+
+export interface DynastyRecord {
+  id: string;
+  name: string;
+  nationalTitle: string;
+  capital: string;
+  startYear: number;
+  endYear: number;
+  periodGroup: 'thong-nhat' | 'phan-tranh';
+  keyHighlight: string;
+  sourcePage: number;
+}
+
+export interface BattlePhase {
+  step: number;
+  title: string;
+  tideState: 'high' | 'falling' | 'low';
+  summary: string;
+  tacticalNote: string;
+}
+
+export interface BattleTacticData {
+  id: BattleId;
+  name: string;
+  year: number;
+  commander: string;
+  opponent: string;
+  location: string;
+  sourcePage: number;
+  citationLabel: string;
+  phases: BattlePhase[];
+}
+
+export interface EraOverview {
+  id: string;
+  orderRoman: string;
+  title: string;
+  spanLabel: string;
+  chapterCount: number;
+  pageRange: string;
+  status: 'active' | 'planned';
+  summary: string;
+}
+
+export interface WorkManifest {
+  slug: string;
+  title: string;
+  author: string;
+  sourceScopeLabel: string;
+  pageRangeMin: number;
+  pageRangeMax: number;
+  eras: EraOverview[];
+  bibliography: {
+    groupA: string[];
+    groupB: string[];
+  };
+}

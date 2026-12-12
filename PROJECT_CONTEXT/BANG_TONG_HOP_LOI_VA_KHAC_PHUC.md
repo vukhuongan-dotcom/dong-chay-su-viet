@@ -10,8 +10,8 @@
 
 ## 📊 1. THỐNG KÊ TỔNG QUAN
 
-* **Tổng số sự cố & tính năng ghi nhận:** 0
-* **Đang xử lý (`OPEN`):** 0
+* **Tổng số sự cố & tính năng ghi nhận:** 1
+* **Đang xử lý (`OPEN`):** 1
 * **Đã phong tỏa an toàn (`CONTAINED`):** 0
 * **Đã sửa, chờ kiểm chứng (`FIXED_PENDING_VERIFY`):** 0
 * **Lịch sử kế thừa chưa thẩm tra (`UNVERIFIED_HISTORICAL`):** 0
@@ -24,6 +24,7 @@
 
 | STT | Mã định danh | Ngày ghi nhận | Commit Link | Phân hệ ảnh hưởng | Tiêu đề tóm tắt | Hiện tượng / Bối cảnh | Mức độ | Trạng thái RCA | Giải pháp & Build | Trạng thái kỹ thuật | Biên lai xác minh | Rủi ro tồn dư | Ngày đóng & Người duyệt |
 |:---:|:---:|:---:|:---:|:---:|---|---|:---:|:---:|---|:---:|---|---|:---:|
+| 1 | `FEAT-001` | 2026-12-12 | `PENDING_COMMIT` | Prototype Giai đoạn 1 (Next.js + SVG + Audio) | Xây dựng Prototype Scrollytelling Dòng Chảy Sử Việt (Thời đại I & III) | Khởi tạo mới website triển lãm sử học 100dvh theo nguyên tác Việt Nam Sử Lược (tr. 2-237) gồm 10 phân cảnh, bản đồ cương vực SVG, biểu đồ triều đại, sơ đồ trận Bạch Đằng, 3 tranh khắc gỗ/thủy mặc và nhạc nền thích ứng | N/A | N/A | Đang triển khai khung Next.js Static Export, DESIGN.md Editorial Heritage, dữ liệu chuẩn hóa và 6 cổng QA | `OPEN` | PENDING | Chưa mở khóa 3 Thời đại còn lại ở Giai đoạn 2 (ngoài phạm vi Prototype) | PENDING |
 
 ---
 

@@ -1,0 +1,16 @@
+{
+  "defaultVolume": 0.45,
+  "crossfadeSeconds": 1.8,
+  "tracks": {
+    "ambient": {
+      "src": "/audio/ambient-history.wav",
+      "label": "Khúc Sử Thanh Bình",
+      "description": "Ngũ cung đàn tranh & sáo trúc (64 BPM)"
+    },
+    "battle": {
+      "src": "/audio/battle-heroic.wav",
+      "label": "Trống Trận Hào Hùng",
+      "description": "Nhịp trống trận & chiêng đồng (116 BPM)"
+    }
+  }
+}
