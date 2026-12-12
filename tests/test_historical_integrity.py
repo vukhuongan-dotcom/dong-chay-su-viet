@@ -28,7 +28,7 @@ def test_design_md_frontmatter_valid() -> None:
     fm = yaml.safe_load(parts[1])
     assert fm["name"] == "Dòng Chảy Sử Việt"
     assert "colors" in fm and "typography" in fm
-    for key in ("bg-canvas", "bg-surface", "ink-primary", "accent-cinnabar", "accent-bronze"):
+    for key in ("bg-canvas", "bg-surface", "ink-primary", "accent-cinnabar", "accent-bronze", "tactic-enemy", "tactic-river"):
         assert key in fm["colors"]
     for scale in ("display", "sans", "mono"):
         assert isinstance(fm["typography"][scale], dict)
@@ -76,9 +76,15 @@ def test_bibliography_and_manifest_complete() -> None:
 
 
 def test_artworks_and_audio_assets_valid() -> None:
-    for img_name in ("hero-dong-chay-su-viet.png", "era-1-thuong-co.png", "era-3-bach-dang-dong-a.png"):
-        p = ROOT / "public/images/eras" / img_name
-        assert p.exists() and p.stat().st_size > 20_000, f"Invalid artwork {p}"
+    scenes_ts = (ROOT / "src/data/works/viet-nam-su-luoc/scenes-prototype.ts").read_text(encoding="utf-8")
+    artwork_paths = re.findall(r"artworkSrc:\s*'(/images/eras/[^']+\.png)'", scenes_ts)
+    assert len(artwork_paths) == 10, f"Expected all 10 scenes to have artworkSrc, found {len(artwork_paths)}"
+    for rel in artwork_paths:
+        p = ROOT / "public" / rel.lstrip("/")
+        assert p.exists() and p.stat().st_size > 20_000, f"Invalid scene artwork {p}"
+
+    relief_map = ROOT / "public/images/maps/vietnam-relief-base.png"
+    assert relief_map.exists() and relief_map.stat().st_size > 30_000, f"Invalid relief map {relief_map}"
 
     cfg = json.loads((ROOT / "src/data/audio-config.json").read_text(encoding="utf-8"))
     for key in ("ambient", "battle"):

@@ -10,8 +10,8 @@
 
 ## 📊 1. THỐNG KÊ TỔNG QUAN
 
-* **Tổng số sự cố & tính năng ghi nhận:** 1
-* **Đang xử lý (`OPEN`):** 0
+* **Tổng số sự cố & tính năng ghi nhận:** 2
+* **Đang xử lý (`OPEN`):** 1
 * **Đã phong tỏa an toàn (`CONTAINED`):** 0
 * **Đã sửa, chờ kiểm chứng (`FIXED_PENDING_VERIFY`):** 0
 * **Lịch sử kế thừa chưa thẩm tra (`UNVERIFIED_HISTORICAL`):** 0
@@ -25,6 +25,7 @@
 | STT | Mã định danh | Ngày ghi nhận | Commit Link | Phân hệ ảnh hưởng | Tiêu đề tóm tắt | Hiện tượng / Bối cảnh | Mức độ | Trạng thái RCA | Giải pháp & Build | Trạng thái kỹ thuật | Biên lai xác minh | Rủi ro tồn dư | Ngày đóng & Người duyệt |
 |:---:|:---:|:---:|:---:|:---:|---|---|:---:|:---:|---|:---:|---|---|:---:|
 | 1 | `FEAT-001` | 2026-12-12 | `PENDING_COMMIT` | Prototype Giai đoạn 1 (Next.js + SVG + Audio) | Xây dựng Prototype Scrollytelling Dòng Chảy Sử Việt (Thời đại I & III) | Khởi tạo mới website triển lãm sử học 100dvh theo nguyên tác Việt Nam Sử Lược (tr. 2-237) gồm 10 phân cảnh, bản đồ cương vực SVG, biểu đồ triều đại, sơ đồ trận Bạch Đằng, 3 tranh khắc gỗ/thủy mặc và nhạc nền thích ứng | N/A | N/A | Hoàn thiện Next.js 15 Static Export, DESIGN.md Editorial Heritage, 10 phân cảnh khớp trích dẫn PDF gốc tr. 3-236, 3 tranh nghệ thuật, 2 bản nhạc stereo crossfade 1.8s, 3 module SVG tương tác và vượt qua đủ 6 Verification Gates | `VERIFIED_CLOSED` | `RCPT-20261212T082102Z-FEAT-001-4641fd34` (exit=0, src=`0ae5a705`, cmd: `/Users/khuonganvu/.ag-venv/bin/python3 -c <br>import subprocess, sys<br>cmds = [<br> ["python3", "/Users/khuonganvu/Projects/_agents/scripts/ag_lint.py", "--check-scaffold", "/Users/khuonganvu/Projects/dong-chay-su-viet", "--profile", "webapp", "--require-version-md"],<br> ["/Users/khuonganvu/.ag-venv/bin/python3", "-m", "pytest", "/Users/khuonganvu/Projects/dong-chay-su-viet/tests/test_historical_integrity.py", "-v"],<br> ["/Users/khuonganvu/.ag-venv/bin/python3", "/Users/khuonganvu/Projects/_agents/skills/web-design-craft/scripts/audit_web_antislop.py", "/Users/khuonganvu/Projects/dong-chay-su-viet/out", "--strict"],<br> ["/Users/khuonganvu/.ag-venv/bin/python3", "/Users/khuonganvu/Projects/_agents/skills/web-design-craft/scripts/capture_visual_qa.py", "http://127.0.0.1:3088", "--out-dir", "/tmp/dcsv_visual_qa", "--strict"],<br> ["/Users/khuonganvu/.ag-venv/bin/python3", "/Users/khuonganvu/Projects/dong-chay-su-viet/tests/e2e_prototype_verify.py"],<br>]<br>for c in cmds:<br> r = subprocess.run(c)<br> if r.returncode != 0:<br> sys.exit(r.returncode)<br>`) — 6/6 Verification Gates PASS (ag_lint scaffold 0 errors, pytest 4/4, next build static export, audit_web_antislop floor=0 reflex=0, capture_visual_qa --strict PASS, e2e_prototype_verify PASS) | Chưa mở khóa 3 Thời đại còn lại ở Giai đoạn 2 (ngoài phạm vi Prototype) | 2026-12-12 — BSCKII. Vũ Khương An |
+| 2 | `FEAT-002` | 2026-12-12 | `PENDING_COMMIT` | Nâng cấp v0.2.0: Snap-step + Timeline phải + 6 tranh nền + Bản đồ địa hình + Lược đồ Hình 2 | Nâng cấp trải nghiệm v0.2.0 (Chuyển cảnh 1 nấc, 10 tranh nền, Bản đồ địa hình VN & Lược đồ Hình 2) | Bác sĩ góp ý nâng cấp 4 điểm từ v0.1.0: lăn chuột chuyển dứt khoát 1 cảnh + Timeline phải, bổ sung 6 tranh nền cho cảnh 3/4/6/7/9/10, bản đồ địa hình VN chuẩn chữ S có Hoàng Sa/Trường Sa và lược đồ chiến thuật kiểu Hình 2 giữ bảng màu web | N/A | N/A | Đang triển khai useSceneStepper, RightTimelineRail, 6 tranh nền mới, bản đồ địa hình relief + SVG chống đè nhãn và lược đồ quân sự Bắc Bộ chuẩn kiểu Hình 2 | `OPEN` | PENDING | Chưa mở khóa 3 Thời đại còn lại ở Giai đoạn 2 | PENDING |
 
 ---
 

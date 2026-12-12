@@ -11,6 +11,8 @@ colors:
   accent-cinnabar: "#9B1C1C"
   accent-bronze: "#8C6527"
   border-subtle: "#DDD4C2"
+  tactic-enemy: "#2B4C7E"
+  tactic-river: "#5E7F97"
 typography:
   display:
     fontFamily: "'Newsreader', 'Noto Serif', Georgia, serif"
@@ -55,6 +57,8 @@ Hệ màu sử dụng biến CSS tùy biến tại `:root` (Sáng — Giấy Dó
 | `--accent-cinnabar` | `#9B1C1C` | `#F27272` |
 | `--accent-bronze` | `#8C6527` | `#D4A857` |
 | `--border-subtle` | `#DDD4C2` | `#2C3140` |
+| `--tactic-enemy` | `#2B4C7E` | `#7CA6DE` |
+| `--tactic-river` | `#5E7F97` | `#527292` |
 
 ## Typography
 

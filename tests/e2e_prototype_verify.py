@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E2E Playwright verification for Dong Chay Su Viet prototype."""
+"""E2E Playwright verification for Dong Chay Su Viet v0.2.0."""
 
 from __future__ import annotations
 
@@ -25,47 +25,56 @@ def main() -> None:
         page.goto(URL, wait_until="networkidle")
         page.wait_for_timeout(400)
 
-        # 1. Verify all 10 scenes exist
-        scenes_count = page.locator("section[data-scene-id]").count()
-        assert scenes_count == 10, f"Expected 10 scenes, got {scenes_count}"
-
-        # 2. Verify initial mood is ambient
+        # 1. Verify all 10 scenes and right timeline rail exist
+        assert page.locator("section[data-scene-id]").count() == 10
+        assert page.get_by_test_id("right-timeline-rail").is_visible()
         assert page.get_attribute("html", "data-audio-mood") == "ambient"
 
-        # 3. Click start journey button & check audio toggle works without errors
-        page.get_by_test_id("start-journey-btn").click()
+        # 2. Verify wheel step-scroll moves cleanly 1 step: scene-01 -> scene-02
+        page.mouse.move(500, 450)
+        page.mouse.wheel(0, 120)
+        page.wait_for_timeout(750)
+        after_wheel = page.evaluate("() => window.localStorage.getItem('dcsv_last_scene_v1')")
+        assert after_wheel == "scene-02", f"Expected 1-step wheel to land on scene-02, got {after_wheel}"
+
+        # 3. Verify right timeline rail navigation & adaptive audio mood switching
+        page.get_by_test_id("timeline-dot-scene-05").click()
         page.wait_for_timeout(700)
+        assert page.get_attribute("html", "data-audio-mood") == "battle"
 
-        # 4. Scroll through scenes 05 (battle), 06 (ambient), 09 (battle), 10 (ambient)
-        for sid, expected_mood in [
-            ("scene-05", "battle"),
-            ("scene-06", "ambient"),
-            ("scene-09", "battle"),
-            ("scene-10", "ambient"),
-        ]:
-            sec = page.locator(f'section[data-scene-id="{sid}"]')
-            sec.evaluate("el => el.scrollIntoView({ behavior: 'instant', block: 'center' })")
-            page.wait_for_timeout(350)
-            actual = page.get_attribute("html", "data-audio-mood")
-            assert actual == expected_mood, f"At {sid}, expected audioMood={expected_mood}, got {actual}"
+        page.get_by_test_id("timeline-dot-scene-06").click()
+        page.wait_for_timeout(700)
+        assert page.get_attribute("html", "data-audio-mood") == "ambient"
 
-        # 5. Test tactical battle 3-phase buttons on scene-09 (bach-dang-1288)
-        page.locator('section[data-scene-id="scene-09"]').evaluate("el => el.scrollIntoView({ behavior: 'instant', block: 'center' })")
-        page.wait_for_timeout(300)
-        page.get_by_test_id("battle-phase-bach-dang-1288-3").click()
-        page.wait_for_timeout(200)
-        assert page.get_by_test_id("battle-phase-bach-dang-1288-3").get_attribute("aria-selected") == "true"
+        page.get_by_test_id("timeline-dot-scene-09").click()
+        page.wait_for_timeout(700)
+        assert page.get_attribute("html", "data-audio-mood") == "battle"
 
-        # 6. Test dynasty timeline chart on scene-07
-        page.locator('section[data-scene-id="scene-07"]').evaluate("el => el.scrollIntoView({ behavior: 'instant', block: 'center' })")
-        page.wait_for_timeout(300)
+        # 4. Verify Hình-2 style battle tactical diagram, legend, inset Hoang Sa/Truong Sa & 4 phase buttons
+        sec09 = page.locator('section[data-scene-id="scene-09"]')
+        legend = sec09.get_by_test_id("battle-legend")
+        assert legend.is_visible()
+        legend_txt = legend.text_content() or ""
+        sec09_txt = sec09.text_content() or ""
+        assert "CHÚ GIẢI" in legend_txt
+        assert "Hoàng Sa" in sec09_txt and "Trường Sa" in sec09_txt
+
+        for suffix in ("all", "1", "2", "3"):
+            btn = page.get_by_test_id(f"battle-phase-bach-dang-1288-{suffix}")
+            btn.click()
+            page.wait_for_timeout(120)
+            assert btn.get_attribute("aria-selected") == "true"
+
+        # 5. Test dynasty timeline chart on scene-07 via right timeline rail
+        page.get_by_test_id("timeline-dot-scene-07").click()
+        page.wait_for_timeout(700)
         page.get_by_test_id("dynasty-bar-nha-tran").click()
-        page.wait_for_timeout(200)
+        page.wait_for_timeout(150)
         assert "Nhà Trần (1225–1400)" in page.locator('section[data-scene-id="scene-07"]').inner_text()
 
-        # 7. Test entity drawer open & close (Tran Quoc Tuan on scene-08)
-        page.locator('section[data-scene-id="scene-08"]').evaluate("el => el.scrollIntoView({ behavior: 'instant', block: 'center' })")
-        page.wait_for_timeout(350)
+        # 6. Test entity drawer open & close (Tran Quoc Tuan on scene-08)
+        page.get_by_test_id("timeline-dot-scene-08").click()
+        page.wait_for_timeout(700)
         page.locator('section[data-scene-id="scene-08"]').get_by_test_id("entity-open-tran-quoc-tuan").click()
         page.wait_for_timeout(200)
         assert page.locator("#entity-drawer-title").is_visible()
@@ -73,14 +82,15 @@ def main() -> None:
         page.wait_for_timeout(200)
         assert page.locator("#entity-drawer-title").count() == 0
 
-        # 8. Test localStorage persistence across reload
-        last_saved = page.evaluate("() => window.localStorage.getItem('dcsv_last_scene_v1')")
-        assert last_saved and last_saved.startswith("scene-"), f"Invalid localStorage value: {last_saved}"
+        # 7. Test localStorage persistence across reload
+        page.get_by_test_id("timeline-dot-scene-10").click()
+        page.wait_for_timeout(700)
+        assert page.get_attribute("html", "data-audio-mood") == "ambient"
         page.reload(wait_until="networkidle")
         page.wait_for_timeout(400)
-        assert page.get_by_test_id("resume-saved-btn").is_visible(), "Resume button should appear after reload"
+        assert page.get_by_test_id("resume-saved-btn").is_visible()
 
-        # 9. Test Light <-> Dark theme toggle
+        # 8. Test Light <-> Dark theme toggle
         assert page.get_attribute("html", "data-theme") == "light"
         page.get_by_test_id("theme-toggle-btn").click()
         page.wait_for_timeout(200)
@@ -94,7 +104,7 @@ def main() -> None:
 
         browser.close()
 
-    print("E2E_PROTOTYPE_VERIFY_PASS: 10 scenes, adaptive audio crossfade, 3-phase battle, dynasty chart, entity drawer, localStorage, light/dark all verified.")
+    print("E2E_V020_VERIFY_PASS: 1-step wheel, right timeline rail, 10 artworks, VN relief map, Hinh-2 tactical battle + legend, audio crossfade, localStorage, light/dark all verified.")
 
 
 if __name__ == "__main__":

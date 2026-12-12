@@ -18,6 +18,9 @@
   --map-land-stroke: #B7AD96;
   --map-territory: rgba(155, 28, 28, 0.18);
   --map-territory-stroke: #9B1C1C;
+  --tactic-enemy: #2B4C7E;
+  --tactic-river: #5E7F97;
+  --map-overlay-tint: rgba(250, 247, 240, 0.06);
 }
 
 [data-theme="dark"] {
@@ -38,6 +41,9 @@
   --map-land-stroke: #3A4256;
   --map-territory: rgba(242, 114, 114, 0.24);
   --map-territory-stroke: #F27272;
+  --tactic-enemy: #7CA6DE;
+  --tactic-river: #527292;
+  --map-overlay-tint: rgba(17, 19, 24, 0.42);
 }
 
 @theme {
@@ -60,7 +66,7 @@ body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 :focus-visible {

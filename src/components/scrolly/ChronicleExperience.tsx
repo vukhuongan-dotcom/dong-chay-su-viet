@@ -12,6 +12,7 @@ import {
   Swords,
   UserRound,
 } from 'lucide-react';
+import { RightTimelineRail } from '@/components/chrome/RightTimelineRail';
 import { TopChronicleBar } from '@/components/chrome/TopChronicleBar';
 import { BattleTacticalStage } from '@/components/visuals/BattleTacticalStage';
 import { DynastyTimelineChart } from '@/components/visuals/DynastyTimelineChart';
@@ -22,6 +23,7 @@ import { VIET_NAM_SU_LUOC_MANIFEST } from '@/data/works/viet-nam-su-luoc/manifes
 import { PROTOTYPE_SCENES } from '@/data/works/viet-nam-su-luoc/scenes-prototype';
 import type { HistoricalEntity } from '@/data/works/viet-nam-su-luoc/types';
 import { useActiveScene } from '@/hooks/useActiveScene';
+import { useSceneStepper } from '@/hooks/useSceneStepper';
 import { AdaptiveAudioEngine, type AudioEngineStatus } from '@/lib/audio/AdaptiveAudioEngine';
 
 export function ChronicleExperience() {
@@ -30,8 +32,16 @@ export function ChronicleExperience() {
 
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [selectedEntity, setSelectedEntity] = useState<HistoricalEntity | null>(null);
+  const [tocOpen, setTocOpen] = useState(false);
   const [bibOpen, setBibOpen] = useState(false);
   const [mobileTabByScene, setMobileTabByScene] = useState<Record<string, 'story' | 'visual'>>({});
+
+  const { stepToScene } = useSceneStepper({
+    scenes: PROTOTYPE_SCENES,
+    activeSceneId,
+    setActiveSceneId,
+    disabled: Boolean(selectedEntity) || tocOpen,
+  });
 
   const getMobileTab = (sceneId: string): 'story' | 'visual' =>
     mobileTabByScene[sceneId] ?? 'story';
@@ -91,11 +101,7 @@ export function ChronicleExperience() {
   }, [activeScene.audioMood]);
 
   const scrollToScene = (sceneId: string) => {
-    const el = document.querySelector<HTMLElement>(`section[data-scene-id="${sceneId}"]`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setActiveSceneId(sceneId);
-    }
+    stepToScene(sceneId);
   };
 
   const handleStartJourney = async () => {
@@ -124,6 +130,13 @@ export function ChronicleExperience() {
           void audioEngineRef.current?.togglePlayback();
         }}
         onVolumeChange={(v) => audioEngineRef.current?.setVolume(v)}
+        onSelectScene={scrollToScene}
+        onTocOpenChange={setTocOpen}
+      />
+
+      <RightTimelineRail
+        scenes={PROTOTYPE_SCENES}
+        activeSceneId={activeSceneId}
         onSelectScene={scrollToScene}
       />
 
@@ -157,7 +170,7 @@ export function ChronicleExperience() {
                 </div>
               )}
 
-              <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 md:pr-28 lg:px-8 lg:pr-32">
                 {isHero ? (
                   <div className="grid gap-4 md:gap-8 lg:grid-cols-12 lg:items-center">
                     <div className="reading-panel rounded-[8px] p-4 sm:p-7 lg:col-span-7">
@@ -327,7 +340,10 @@ export function ChronicleExperience() {
                           </button>
 
                           {bibOpen && (
-                            <div className="mt-3 grid gap-4 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-xs sm:grid-cols-2">
+                            <div
+                              data-allow-inner-scroll="true"
+                              className="mt-3 grid max-h-[260px] gap-4 overflow-y-auto rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-xs sm:grid-cols-2"
+                            >
                               <div>
                                 <div className="font-semibold text-[var(--accent-cinnabar)]">
                                   A. Sách Chữ Nho và Chữ Quốc Ngữ (16)

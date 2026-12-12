@@ -26,6 +26,7 @@ export interface StoryScene {
   eraId: string;
   eraLabel: string;
   yearLabel: string;
+  shortYear: string;
   title: string;
   subtitle: string;
   narrative: string;

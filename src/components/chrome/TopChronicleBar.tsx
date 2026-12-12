@@ -27,6 +27,7 @@ interface TopChronicleBarProps {
   onToggleAudio: () => void;
   onVolumeChange: (val: number) => void;
   onSelectScene: (sceneId: string) => void;
+  onTocOpenChange?: (open: boolean) => void;
 }
 
 export function TopChronicleBar({
@@ -38,8 +39,14 @@ export function TopChronicleBar({
   onToggleAudio,
   onVolumeChange,
   onSelectScene,
+  onTocOpenChange,
 }: TopChronicleBarProps) {
   const [tocOpen, setTocOpen] = useState(false);
+
+  const updateTocOpen = (next: boolean) => {
+    setTocOpen(next);
+    onTocOpenChange?.(next);
+  };
 
   const trackInfo =
     audioStatus.mood === 'battle' ? audioConfig.tracks.battle : audioConfig.tracks.ambient;
@@ -153,7 +160,7 @@ export function TopChronicleBar({
 
             <button
               type="button"
-              onClick={() => setTocOpen(true)}
+              onClick={() => updateTocOpen(true)}
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-cinnabar)] sm:px-3"
               aria-label="Mở mục lục 10 phân cảnh"
               data-testid="toc-open-btn"
@@ -193,7 +200,7 @@ export function TopChronicleBar({
               </div>
               <button
                 type="button"
-                onClick={() => setTocOpen(false)}
+                onClick={() => updateTocOpen(false)}
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
                 aria-label="Đóng mục lục"
               >
@@ -201,7 +208,7 @@ export function TopChronicleBar({
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto p-4">
+            <nav className="flex-1 overflow-y-auto p-4" data-allow-inner-scroll="true">
               <ul className="space-y-2">
                 {scenes.map((scene) => {
                   const isCurrent = scene.id === activeScene.id;
@@ -210,7 +217,7 @@ export function TopChronicleBar({
                       <button
                         type="button"
                         onClick={() => {
-                          setTocOpen(false);
+                          updateTocOpen(false);
                           onSelectScene(scene.id);
                         }}
                         className={`flex min-h-[52px] w-full items-start justify-between gap-3 rounded-[4px] border px-3.5 py-2.5 text-left transition-colors ${
