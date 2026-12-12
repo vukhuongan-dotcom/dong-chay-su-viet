@@ -7,6 +7,16 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
+### Added
+- Cơ chế cuộn chuyển cảnh 1 nấc trên Desktop (`useSceneStepper`, khóa quán tính `650ms`) kèm thanh Timeline dọc 10 mốc năm bên phải màn hình (`RightTimelineRail`) ([FEAT-002]).
+- Bổ sung 6 tranh nền khắc gỗ/thủy mặc độc bản cho các cảnh `3, 4, 6, 7, 9, 10` (phủ đủ `10/10` phân cảnh).
+- Bản đồ địa lý cổ Việt Nam (`vietnam-relief-base.png` chuẩn hình chữ S, Hoàng Sa & Trường Sa) kết hợp Vector SVG cương vực 4 thời kỳ và nhãn đường dẫn chống đè chữ.
+
+### Changed
+- Tái thiết kế lược đồ chiến thuật Bạch Đằng (`938` & `1288`) theo bố cục quân sự Bắc Bộ – Vịnh Bắc Bộ kiểu Hình 2, kèm bản đồ định vị có Hoàng Sa/Trường Sa, bảng **CHÚ GIẢI** 2 cột và bảng màu *Editorial Heritage* (`--accent-cinnabar`, `--tactic-enemy`, `--tactic-river`).
+
 ## [0.1.0] - 2026-12-12
 
 ### Added
