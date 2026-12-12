@@ -7,8 +7,13 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-12
+
 ### Added
-- Khởi tạo bộ khung dự án theo chuẩn Project Inception Gate (Rule v2:R47) ([FEAT-001]).
+- Khởi tạo bộ khung dự án chuẩn `Rule v2:R47` (5 tệp Day-0, `scaffolding_receipt.md`), phân loại `OWNED_ENFORCED` và Sổ theo dõi lỗi Dual SSoT `R45` ([FEAT-001]).
+- Triển lãm Scrollytelling **Dòng Chảy Sử Việt** (`Next.js 15 Static Export` + `TailwindCSS v4` + `DESIGN.md` Editorial Heritage Light/Dark Mode) gồm 10 phân cảnh `100dvh` cho Thời đại I (*Hồng Bàng – Âu Lạc*) và Thời đại III (*Ngô – Lý – Trần kháng Nguyên*) bám sát nguyên tác *Việt Nam Sử Lược* (`tr. 3–237`).
+- Ba module đồ họa tương tác SVG (Bản đồ cương vực 4 giai đoạn, Biểu đồ Triều đại `939–1802`, Sơ đồ chiến thuật 3 pha trận Bạch Đằng `938` & `1288` + hồ sơ 5 nhân vật) và 3 tranh khắc gỗ/thủy mặc.
+- Bộ máy nhạc nền thích ứng Web Audio crossfade `1,8s` giữa `ambient-history.wav` (64 BPM) và `battle-heroic.wav` (116 BPM) kèm cấu hình `src/data/audio-config.json`.
 
 <!--
 Hướng dẫn khi chốt mốc phát hành (Release Cut):
