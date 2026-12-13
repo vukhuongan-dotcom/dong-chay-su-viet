@@ -397,11 +397,11 @@ export class AdaptiveAudioEngine {
       return this.pageTurnBuffer;
     }
 
-    const durationSec = 0.38;
+    const durationSec = 0.55;
     const frameCount = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
     const buffer = ctx.createBuffer(2, frameCount, ctx.sampleRate);
-    const attackSamples = Math.max(1, Math.floor(ctx.sampleRate * 0.045));
-    const holdEndSample = Math.floor(ctx.sampleRate * 0.15);
+    const attackSamples = Math.max(1, Math.floor(ctx.sampleRate * 0.065));
+    const holdEndSample = Math.floor(ctx.sampleRate * 0.22);
 
     for (let ch = 0; ch < 2; ch++) {
       const data = buffer.getChannelData(ch);
@@ -447,17 +447,17 @@ export class AdaptiveAudioEngine {
       filter.Q.setValueAtTime(1.6, now);
 
       if (direction === 'forward') {
-        filter.frequency.setValueAtTime(1050, now);
-        filter.frequency.linearRampToValueAtTime(2300, now + 0.13);
-        filter.frequency.linearRampToValueAtTime(850, now + 0.36);
+        filter.frequency.setValueAtTime(980, now);
+        filter.frequency.linearRampToValueAtTime(2150, now + 0.18);
+        filter.frequency.linearRampToValueAtTime(780, now + 0.52);
       } else {
-        filter.frequency.setValueAtTime(920, now);
-        filter.frequency.linearRampToValueAtTime(1950, now + 0.13);
-        filter.frequency.linearRampToValueAtTime(780, now + 0.36);
+        filter.frequency.setValueAtTime(880, now);
+        filter.frequency.linearRampToValueAtTime(1850, now + 0.18);
+        filter.frequency.linearRampToValueAtTime(720, now + 0.52);
       }
 
       const turnGain = ctx.createGain();
-      turnGain.gain.setValueAtTime(0.22, now);
+      turnGain.gain.setValueAtTime(0.24, now);
 
       source.connect(filter);
       filter.connect(turnGain);

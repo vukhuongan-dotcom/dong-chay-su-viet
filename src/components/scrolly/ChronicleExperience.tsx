@@ -85,8 +85,7 @@ export function ChronicleExperience() {
     const token = ++eraFlipTokenRef.current;
     setEraFlip({ era: targetEra, direction: ev.direction, token });
 
-    const durationMs =
-      typeof window !== 'undefined' && window.innerWidth < 768 ? 580 : 720;
+    const durationMs = 2260;
     eraFlipTimerRef.current = setTimeout(() => {
       eraFlipTimerRef.current = null;
       setEraFlip((prev) => (prev?.token === token ? null : prev));

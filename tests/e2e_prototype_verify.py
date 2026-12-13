@@ -252,29 +252,33 @@ def main() -> None:
         assert scene12_metrics["visualBottom"] is not None and scene12_metrics["visualBottom"] <= 902, f"scene-12 visual card clips bottom: {scene12_metrics}"
         assert scene12_metrics["dynScrollH"] > scene12_metrics["dynClientH"], f"scene-12 dynasty list should support inner scroll: {scene12_metrics}"
 
-        # 11c. Verify 3D book page-flip transition on Era switches (FEAT-006)
+        # 11c. Verify 2-sided 2200ms 3D book page-flip transition on Era switches (FEAT-007)
         page.get_by_test_id("era-tab-era-1").click()
-        page.wait_for_timeout(850)
+        page.wait_for_timeout(2450)
 
         page.get_by_test_id("era-tab-era-2").click()
         flip_fwd = page.wait_for_selector('[data-testid="era-page-flip-overlay"]', state="attached", timeout=1000)
         assert flip_fwd.get_attribute("data-direction") == "forward", "Expected forward direction on era-1 -> era-2"
         assert flip_fwd.get_attribute("data-to-era") == "era-2", "Expected data-to-era=era-2"
-        page.wait_for_timeout(850)
+        assert page.locator('[data-testid="era-flip-face-front"]').count() == 1, "Missing front face"
+        assert page.locator('[data-testid="era-flip-face-back"]').count() == 1, "Missing back face"
+        page.wait_for_timeout(1100)
+        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 1, "2200ms page-flip ended too quickly at 1100ms"
+        page.wait_for_timeout(1400)
         assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Forward page-flip overlay did not unmount cleanly"
 
         page.get_by_test_id("era-tab-era-1").click()
         flip_bwd = page.wait_for_selector('[data-testid="era-page-flip-overlay"]', state="attached", timeout=1000)
         assert flip_bwd.get_attribute("data-direction") == "backward", "Expected backward direction on era-2 -> era-1"
         assert flip_bwd.get_attribute("data-to-era") == "era-1", "Expected data-to-era=era-1"
-        page.wait_for_timeout(850)
+        page.wait_for_timeout(2500)
         assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Backward page-flip overlay did not unmount cleanly"
 
-        # Rapid interruption: click era-3 then immediately click era-5 after 120ms
+        # Rapid interruption: click era-3 then click era-5 after 200ms
         page.get_by_test_id("era-tab-era-3").click()
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(200)
         page.get_by_test_id("era-tab-era-5").click()
-        page.wait_for_timeout(900)
+        page.wait_for_timeout(2500)
         assert page.get_attribute("main", "data-active-era") == "era-5", "Rapid era switch should settle on era-5"
         assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Rapid switch left a stuck flip overlay"
 

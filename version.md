@@ -8,7 +8,14 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 ## [Unreleased]
 
 ### Added
-- Hiệu ứng lật trang sách cổ thư 3D và tiếng lật giấy Web Audio khi chuyển Thời đại (`[FEAT-006]`).
+- Nâng cấp hiệu ứng lật trang sách cổ thư 2 mặt 3D nhịp điện ảnh 2.200ms (`[FEAT-007]`).
+
+## [1.1.1] - 2026-12-13
+
+### Changed
+- Nâng cấp hiệu ứng lật trang sách cổ thư 3D sang **2 mặt (`Front` / `Back`) nhịp điện ảnh chậm sâu `2.200ms`** đồng nhất cả Desktop & Mobile (`EraPageFlipOverlay`, `globals.css`, [FEAT-007]):
+  - Kéo dài pha đọc bìa và tóm tắt lên `950ms` (`10%–53%`) trước khi lật sâu `0° → ±168°` (`1.030ms`) qua góc `90°` để lộ mặt sau tờ giấy dó mờ họa tiết cùng vệt sáng sống gấp thuần GPU (`transform` + `opacity`).
+  - Nâng độ dài tiếng lật giấy Web Audio lên `~0,55s` ấm dày hơn (`AdaptiveAudioEngine.playPageTurn`), phát ngay tại thời điểm chuyển Thời đại khi đang bật nhạc.
 
 ## [1.1.0] - 2026-12-13
 
