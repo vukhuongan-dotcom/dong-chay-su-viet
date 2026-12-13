@@ -8,11 +8,26 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 ## [Unreleased]
 
 ### Added
-- Chuẩn hóa toàn diện dự án dong-chay-su-viet theo tiêu chuẩn AG 4 lớp (R02 §5, R22, R45, R47) (`[FEAT-003]`).
+- 1.0.0 (`[FEAT-004]`).
+
+## [1.0.0] - 2026-12-13
+
+### Added
+- Phủ trọn **100% 53 chương** nguyên tác *Việt Nam Sử Lược* của Trần Trọng Kim (`56` phân cảnh xuyên suốt 5 Thời đại, *Lời Tựa* `tr. 3` đến *Tổng Kết* `tr. 237`, loại trừ tuyệt đối phụ lục `1945–1995` tại `tr. 245–252`) với `56/56` trích dẫn nguyên văn khớp PDF nguồn ([FEAT-004]).
+- Sinh mới `47` tranh khắc gỗ / thủy mặc độc bản chuẩn `.webp` `1280×720` tại `public/images/eras/` (đạt `56/56` phân cảnh có ảnh độc bản không trùng lặp, giữ nguyên `9` tranh `.png` giai đoạn Prototype) ([FEAT-004]).
+- Bộ máy âm thanh `AdaptiveAudioEngine` đa luồng Lazy-Decode Equal-Power Crossfade (`1,8s`) cùng `5` bản nhạc chủ đề stereo seamless-loop riêng biệt cho 5 Thời đại (`era-1-thuong-co.wav` .. `era-5-can-kim.wav`) và nhịp trống trận `battle-heroic.wav` cho 6 đại chiến ([FEAT-004]).
+- Điều hướng phân tầng 5 Thời đại (`EraSwitcherBar`), chuyển tiếp liền mạch liên Thời đại (`useSceneStepper` & `useActiveScene`), thanh `RightTimelineRail` gọn theo Thời đại (chống tràn `100dvh`), nút chuyển Thời đại cuối cảnh (`next-era-cta`), và ô tìm kiếm không dấu toàn bộ 56 cảnh trong `Mục lục` (`TopChronicleBar`) ([FEAT-004]).
+- Mở rộng **8 mốc Bản đồ cương vực** trên nền địa hình cổ (`TerritoryEvolutionMap`), **6 Lược đồ chiến thuật kiểu Hình 2** (`bach-dang-938`, `nhu-nguyet-1077`, `bach-dang-1288`, `chi-lang-1427`, `rach-gam-1785`, `ngoc-hoi-dong-da-1789` trong `BattleTacticalStage`), **Biểu đồ Triều đại tới năm 1902** qua 4 nhóm thời kỳ (`DynastyTimelineChart`), và **30 hồ sơ danh nhân** (`HISTORICAL_ENTITIES`) ([FEAT-004]).
+- Kiểm soát chiều cao Mobile (`390×844`, `DPR=2`) của Thời đại V (`17` cảnh) dưới ngưỡng `16.384px` của Chromium Skia (`capture_visual_qa.py --strict`), nâng cấp bộ test `tests/test_historical_integrity.py` & `tests/e2e_prototype_verify.py` ([FEAT-004]).
+
+### Changed
+- Mở khóa toàn bộ 5 Thời đại (`status: 'active'`) trong `src/data/works/viet-nam-su-luoc/manifest.ts` và chuẩn hóa hợp đồng TypeScript `EraId`, `AudioMood`, `MapStageId`, `BattleId` trong `types.ts` ([FEAT-004]).
+- Cập nhật `README.md`, `PROJECT_CONTEXT/scaffolding_receipt.md`, `memory/projects/active.md` và checkpoint `~/.ag-contexts/dong-chay-su-viet/context.json` cho bản phát hành `v1.0.0` ([FEAT-004]).
 
 ## [0.2.1] - 2026-12-13
 
 ### Added
+- Chuẩn hóa toàn diện dự án dong-chay-su-viet theo tiêu chuẩn AG 4 lớp (R02 §5, R22, R45, R47) (`[FEAT-003]`).
 - Tệp `README.md` chuẩn dự án tại thư mục gốc và `ADR-004` trong `PROJECT_CONTEXT/CONTEXT.md` ([FEAT-003]).
 - Cài đặt cặp Git Hooks `R45` (Hook Chaining Dispatcher `pre-commit` & `commit-msg`) và quy tắc loại trừ `.ag_registry_state/` chuẩn Zero-PHI trong `.gitignore` ([FEAT-003]).
 - Tích hợp hệ sinh thái AG: đăng ký thư mục vào `workspace.code-workspace`, cập nhật Shared Memory (`memory/projects/active.md`) và khởi tạo checkpoint `~/.ag-contexts/dong-chay-su-viet/context.json` ([FEAT-003]).

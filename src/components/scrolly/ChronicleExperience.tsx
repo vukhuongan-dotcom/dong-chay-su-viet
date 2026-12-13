@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
+  ArrowRight,
   BookMarked,
   ChevronDown,
   ChevronUp,
@@ -12,6 +13,7 @@ import {
   Swords,
   UserRound,
 } from 'lucide-react';
+import audioConfig from '@/data/audio-config.json';
 import { RightTimelineRail } from '@/components/chrome/RightTimelineRail';
 import { TopChronicleBar } from '@/components/chrome/TopChronicleBar';
 import { BattleTacticalStage } from '@/components/visuals/BattleTacticalStage';
@@ -20,15 +22,23 @@ import { EntityDetailDrawer } from '@/components/visuals/EntityDetailDrawer';
 import { TerritoryEvolutionMap } from '@/components/visuals/TerritoryEvolutionMap';
 import { HISTORICAL_ENTITIES } from '@/data/works/viet-nam-su-luoc/entities';
 import { VIET_NAM_SU_LUOC_MANIFEST } from '@/data/works/viet-nam-su-luoc/manifest';
-import { PROTOTYPE_SCENES } from '@/data/works/viet-nam-su-luoc/scenes-prototype';
-import type { HistoricalEntity } from '@/data/works/viet-nam-su-luoc/types';
+import { FULL_SCENES } from '@/data/works/viet-nam-su-luoc/scenes-full';
+import type { EraId, HistoricalEntity } from '@/data/works/viet-nam-su-luoc/types';
 import { useActiveScene } from '@/hooks/useActiveScene';
 import { useSceneStepper } from '@/hooks/useSceneStepper';
 import { AdaptiveAudioEngine, type AudioEngineStatus } from '@/lib/audio/AdaptiveAudioEngine';
 
 export function ChronicleExperience() {
-  const { activeScene, activeSceneId, savedSceneId, setActiveSceneId } =
-    useActiveScene(PROTOTYPE_SCENES);
+  const {
+    activeEraId,
+    setActiveEraId,
+    activeScene,
+    activeSceneId,
+    setActiveSceneId,
+    currentEraScenes,
+    savedSceneId,
+    suppressObserverFor,
+  } = useActiveScene(FULL_SCENES);
 
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [selectedEntity, setSelectedEntity] = useState<HistoricalEntity | null>(null);
@@ -36,12 +46,47 @@ export function ChronicleExperience() {
   const [bibOpen, setBibOpen] = useState(false);
   const [mobileTabByScene, setMobileTabByScene] = useState<Record<string, 'story' | 'visual'>>({});
 
-  const { stepToScene } = useSceneStepper({
-    scenes: PROTOTYPE_SCENES,
+  const { stepToScene, stepToEra } = useSceneStepper({
+    allScenes: FULL_SCENES,
+    currentEraScenes,
+    activeEraId,
     activeSceneId,
+    setActiveEraId,
     setActiveSceneId,
+    suppressObserverFor,
     disabled: Boolean(selectedEntity) || tocOpen,
   });
+
+  const sceneCounts = useMemo<Record<EraId, number>>(() => {
+    const counts: Record<EraId, number> = {
+      'era-1': 0,
+      'era-2': 0,
+      'era-3': 0,
+      'era-4': 0,
+      'era-5': 0,
+    };
+    for (const s of FULL_SCENES) {
+      counts[s.eraId] = (counts[s.eraId] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const { prevSceneGlobal, nextSceneGlobal } = useMemo(() => {
+    const idx = FULL_SCENES.findIndex((s) => s.id === activeSceneId);
+    const safeIdx = idx === -1 ? 0 : idx;
+    return {
+      prevSceneGlobal: safeIdx > 0 ? FULL_SCENES[safeIdx - 1] : null,
+      nextSceneGlobal: safeIdx < FULL_SCENES.length - 1 ? FULL_SCENES[safeIdx + 1] : null,
+    };
+  }, [activeSceneId]);
+
+  const nextEraObj = useMemo(() => {
+    const eraIdx = VIET_NAM_SU_LUOC_MANIFEST.eras.findIndex((e) => e.id === activeEraId);
+    if (eraIdx === -1 || eraIdx >= VIET_NAM_SU_LUOC_MANIFEST.eras.length - 1) {
+      return null;
+    }
+    return VIET_NAM_SU_LUOC_MANIFEST.eras[eraIdx + 1];
+  }, [activeEraId]);
 
   const getMobileTab = (sceneId: string): 'story' | 'visual' =>
     mobileTabByScene[sceneId] ?? 'story';
@@ -55,7 +100,7 @@ export function ChronicleExperience() {
     isReady: false,
     isPlaying: false,
     isLoading: false,
-    mood: 'ambient',
+    mood: 'era-1',
     volume: 0.45,
     error: null,
   });
@@ -98,6 +143,9 @@ export function ChronicleExperience() {
 
   useEffect(() => {
     audioEngineRef.current?.setMood(activeScene.audioMood);
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-audio-mood', activeScene.audioMood);
+    }
   }, [activeScene.audioMood]);
 
   const scrollToScene = (sceneId: string) => {
@@ -115,14 +163,23 @@ export function ChronicleExperience() {
   };
 
   const savedSceneObj = savedSceneId
-    ? PROTOTYPE_SCENES.find((s) => s.id === savedSceneId) ?? null
+    ? FULL_SCENES.find((s) => s.id === savedSceneId) ?? null
     : null;
+
+  const tracks = audioConfig.tracks as Record<
+    string,
+    { src: string; label: string; bpm?: number; description?: string }
+  >;
 
   return (
     <div className="relative w-full bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <TopChronicleBar
-        scenes={PROTOTYPE_SCENES}
+        allScenes={FULL_SCENES}
+        eras={VIET_NAM_SU_LUOC_MANIFEST.eras}
+        sceneCounts={sceneCounts}
+        activeEraId={activeEraId}
         activeScene={activeScene}
+        entities={HISTORICAL_ENTITIES}
         theme={theme}
         onToggleTheme={handleToggleTheme}
         audioStatus={audioStatus}
@@ -130,29 +187,38 @@ export function ChronicleExperience() {
           void audioEngineRef.current?.togglePlayback();
         }}
         onVolumeChange={(v) => audioEngineRef.current?.setVolume(v)}
+        onSelectEra={stepToEra}
         onSelectScene={scrollToScene}
         onTocOpenChange={setTocOpen}
       />
 
       <RightTimelineRail
-        scenes={PROTOTYPE_SCENES}
+        scenes={currentEraScenes}
+        totalSceneCount={FULL_SCENES.length}
         activeSceneId={activeSceneId}
+        prevSceneGlobal={prevSceneGlobal}
+        nextSceneGlobal={nextSceneGlobal}
         onSelectScene={scrollToScene}
       />
 
-      <main className="w-full">
-        {PROTOTYPE_SCENES.map((scene) => {
-          const isHero = scene.id === 'scene-01';
+      <main className="w-full" data-active-era={activeEraId}>
+        {currentEraScenes.map((scene, idxInEra) => {
+          const isHero = scene.isHero === true || scene.id === 'scene-01';
           const isEpilogue = scene.visualMode === 'epilogue';
           const isCurrent = scene.id === activeSceneId;
+          const isFirstInEra = idxInEra === 0;
+          const isLastInEra = idxInEra === currentEraScenes.length - 1;
+          const sceneTrack =
+            tracks[scene.audioMood] ?? tracks[scene.eraId] ?? tracks.ambient ?? { label: 'Nhạc Sử Việt' };
 
           return (
             <section
               key={scene.id}
               id={scene.id}
               data-scene-id={scene.id}
+              data-era-id={scene.eraId}
               data-audio-mood={scene.audioMood}
-              className="scene-stage relative flex w-full items-center border-b border-[var(--border-subtle)] py-5 md:py-16"
+              className="scene-stage relative flex min-h-0 w-full items-center border-b border-[var(--border-subtle)] py-1.5 md:min-h-[100dvh] md:py-14"
             >
               {scene.artworkSrc && (
                 <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -160,7 +226,7 @@ export function ChronicleExperience() {
                     src={scene.artworkSrc}
                     alt={scene.artworkAlt ?? scene.title}
                     loading="eager"
-                    decoding="sync"
+                    decoding={isFirstInEra ? 'sync' : 'async'}
                     className="h-full w-full object-cover"
                   />
                   <div
@@ -170,9 +236,9 @@ export function ChronicleExperience() {
                 </div>
               )}
 
-              <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 md:pr-28 lg:px-8 lg:pr-32">
+              <div className="relative z-10 mx-auto w-full max-w-7xl px-3.5 sm:px-6 md:pr-28 lg:px-8 lg:pr-32">
                 {isHero ? (
-                  <div className="grid gap-4 md:gap-8 lg:grid-cols-12 lg:items-center">
+                  <div className="grid gap-3 md:gap-8 lg:grid-cols-12 lg:items-center">
                     <div className="reading-panel rounded-[8px] p-4 sm:p-7 lg:col-span-7">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--accent-bronze)]">
                         <span>{VIET_NAM_SU_LUOC_MANIFEST.sourceScopeLabel}</span>
@@ -180,22 +246,22 @@ export function ChronicleExperience() {
                         <span className="tabular-nums">{scene.yearLabel}</span>
                       </div>
 
-                      <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-semibold leading-tight text-[var(--ink-primary)] sm:text-5xl">
+                      <h1 className="mt-2.5 font-[family-name:var(--font-display)] text-3xl font-semibold leading-tight text-[var(--ink-primary)] sm:mt-3 sm:text-5xl">
                         {scene.title}
                       </h1>
 
-                      <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)] sm:mt-3 sm:text-base">
                         {scene.subtitle}
                       </p>
 
-                      <blockquote className="mt-5 rounded-[4px] border-l-2 border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-4 py-3 font-[family-name:var(--font-display)] text-base italic leading-relaxed text-[var(--ink-primary)]">
+                      <blockquote className="mt-3 rounded-[4px] border-l-2 border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-[family-name:var(--font-display)] text-sm italic leading-relaxed text-[var(--ink-primary)] sm:mt-5 sm:px-4 sm:py-3 sm:text-base">
                         “{scene.citation.verbatimQuote}”
                         <footer className="mt-1.5 not-italic font-[family-name:var(--font-sans)] text-xs text-[var(--ink-secondary)]">
                           — Trần Trọng Kim, {scene.citation.part} ({scene.citation.pageLabel})
                         </footer>
                       </blockquote>
 
-                      <div className="mt-6 flex flex-wrap items-center gap-3">
+                      <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3">
                         <button
                           type="button"
                           onClick={() => {
@@ -228,14 +294,16 @@ export function ChronicleExperience() {
 
                     <div className="reading-panel rounded-[8px] p-4 sm:p-5 lg:col-span-5">
                       <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-cinnabar)]">
-                        <Sparkles className="h-4 w-4" strokeWidth={1.5} />
-                        <span>Phiên bản Prototype Giai đoạn 1</span>
+                        <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                        <span>Ấn bản Hoàn chỉnh v1.0.0 — Trọn bộ 53 Chương</span>
                       </div>
                       <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                         {scene.narrative}
                       </p>
-                      <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--ink-secondary)]">
-                        <span>Trình diễn: Hồi I &amp; Hồi III (10 phân cảnh)</span>
+                      <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-xs text-[var(--ink-secondary)] sm:mt-4 sm:pt-3">
+                        <span className="tabular-nums">
+                          Trình diễn: 5 Thời đại · 53 Chương ({FULL_SCENES.length} phân cảnh)
+                        </span>
                         <button
                           type="button"
                           onClick={() => scrollToScene('scene-02')}
@@ -248,46 +316,48 @@ export function ChronicleExperience() {
                     </div>
                   </div>
                 ) : isEpilogue ? (
-                  <div className="reading-panel rounded-[8px] p-4 sm:p-8">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
+                  <div className="reading-panel rounded-[8px] p-2.5 sm:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[var(--border-subtle)] pb-2 md:gap-2 md:pb-4">
                       <div>
-                        <span className="tabular-nums text-xs font-medium text-[var(--accent-bronze)]">
+                        <span className="tabular-nums text-[11px] font-medium text-[var(--accent-bronze)] md:text-xs">
                           {scene.eraLabel} · {scene.yearLabel}
                         </span>
-                        <h2 className="mt-1 font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--ink-primary)]">
+                        <h2 className="mt-0.5 font-[family-name:var(--font-display)] text-lg font-semibold leading-tight text-[var(--ink-primary)] sm:text-3xl md:mt-1">
                           {scene.title}
                         </h2>
                       </div>
                       <span className="tabular-nums text-xs font-medium text-[var(--ink-secondary)]">
-                        Cảnh {String(scene.index).padStart(2, '0')}/10
+                        Cảnh {String(scene.index).padStart(2, '0')}/{FULL_SCENES.length}
                       </span>
                     </div>
 
-                    <div className="mt-5 grid gap-6 lg:grid-cols-12">
-                      <div className="space-y-4 lg:col-span-5">
-                        <p className="text-base leading-relaxed text-[var(--ink-primary)]">
+                    <div className="mt-2 grid gap-2.5 md:mt-5 md:gap-6 lg:grid-cols-12">
+                      <div className="space-y-2 md:space-y-4 lg:col-span-5">
+                        <p className="text-[12.5px] leading-[1.35] text-[var(--ink-primary)] md:text-base md:leading-relaxed">
                           {scene.narrative}
                         </p>
-                        <blockquote className="rounded-[4px] border-l-2 border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-4 py-3 font-[family-name:var(--font-display)] text-base italic text-[var(--ink-primary)]">
+                        <blockquote className="rounded-[4px] border-l-2 border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-[family-name:var(--font-display)] text-xs italic leading-[1.35] text-[var(--ink-primary)] md:px-4 md:py-3 md:text-base md:leading-relaxed">
                           “{scene.citation.verbatimQuote}”
-                          <footer className="mt-1.5 not-italic font-[family-name:var(--font-sans)] text-xs text-[var(--ink-secondary)]">
+                          <footer className="mt-0.5 not-italic font-[family-name:var(--font-sans)] text-[11px] text-[var(--ink-secondary)] md:mt-1.5 md:text-xs">
                             — Trần Trọng Kim, {scene.citation.part} ({scene.citation.pageLabel})
                           </footer>
                         </blockquote>
                       </div>
 
-                      <div className="space-y-3 lg:col-span-7">
-                        <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                      <div className="space-y-1.5 md:space-y-3 lg:col-span-7">
+                        <h3 className="text-xs font-semibold text-[var(--ink-primary)] md:text-sm">
                           Lộ Trình 5 Thời Đại Trong Nguyên Tác Việt Nam Sử Lược
                         </h3>
                         <div className="overflow-x-auto rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-                          <table className="w-full text-left text-xs tabular-nums">
+                          <table className="w-full text-left text-[11px] tabular-nums md:text-xs">
                             <thead>
                               <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]">
-                                <th className="px-3 py-2 font-medium">Thời đại</th>
-                                <th className="px-3 py-2 font-medium">Niên đại</th>
-                                <th className="px-3 py-2 font-medium">Số chương</th>
-                                <th className="px-3 py-2 font-medium">Trạng thái</th>
+                                <th className="px-2 py-1 font-medium md:px-3 md:py-2">Thời đại</th>
+                                <th className="hidden px-2 py-1 font-medium sm:table-cell md:px-3 md:py-2">
+                                  Niên đại
+                                </th>
+                                <th className="px-2 py-1 font-medium md:px-3 md:py-2">Số chương</th>
+                                <th className="px-2 py-1 font-medium md:px-3 md:py-2">Trạng thái</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -296,25 +366,19 @@ export function ChronicleExperience() {
                                   key={era.id}
                                   className="border-b border-[var(--border-subtle)] last:border-b-0 text-[var(--ink-primary)]"
                                 >
-                                  <td className="px-3 py-2.5 font-medium">
+                                  <td className="px-2 py-1 font-medium md:px-3 md:py-2.5">
                                     Phần {era.orderRoman}: {era.title}
                                   </td>
-                                  <td className="px-3 py-2.5 text-[var(--ink-secondary)]">
+                                  <td className="hidden px-2 py-1 text-[var(--ink-secondary)] sm:table-cell md:px-3 md:py-2.5">
                                     {era.spanLabel}
                                   </td>
-                                  <td className="px-3 py-2.5">
+                                  <td className="px-2 py-1 md:px-3 md:py-2.5">
                                     {era.chapterCount} chương ({era.pageRange})
                                   </td>
-                                  <td className="px-3 py-2.5 font-medium">
-                                    {era.status === 'active' ? (
-                                      <span className="text-[var(--accent-cinnabar)]">
-                                        Đã dựng Prototype
-                                      </span>
-                                    ) : (
-                                      <span className="text-[var(--ink-secondary)]">
-                                        Lộ trình Giai đoạn 2
-                                      </span>
-                                    )}
+                                  <td className="px-2 py-1 font-medium md:px-3 md:py-2.5">
+                                    <span className="text-[var(--accent-cinnabar)]">
+                                      Hoàn chỉnh ({sceneCounts[era.id]} cảnh)
+                                    </span>
                                   </td>
                                 </tr>
                               ))}
@@ -322,7 +386,7 @@ export function ChronicleExperience() {
                           </table>
                         </div>
 
-                        <div className="pt-2">
+                        <div className="pt-0.5 md:pt-2">
                           <button
                             type="button"
                             onClick={() => setBibOpen((v) => !v)}
@@ -371,7 +435,7 @@ export function ChronicleExperience() {
                     </div>
                   </div>
                 ) : (
-                  <div className="grid gap-4 md:gap-6 lg:grid-cols-12 lg:items-center">
+                  <div className="grid gap-1.5 md:gap-6 lg:grid-cols-12 lg:items-center">
                     <div className="flex gap-2 md:hidden" role="tablist" aria-label="Chế độ xem phân cảnh">
                       <button
                         type="button"
@@ -408,67 +472,69 @@ export function ChronicleExperience() {
                     </div>
 
                     <div
-                      className={`reading-panel rounded-[8px] p-4 sm:p-6 ${
+                      className={`reading-panel rounded-[8px] p-2.5 sm:p-6 ${
                         scene.visualMode === 'artwork' ? 'lg:col-span-7' : 'lg:col-span-5'
                       } ${getMobileTab(scene.id) === 'story' ? 'block' : 'hidden md:block'}`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] md:gap-2 md:text-xs">
                         <span className="font-semibold text-[var(--accent-bronze)]">
                           {scene.eraLabel}
                         </span>
                         <span className="tabular-nums font-medium text-[var(--ink-secondary)]">
-                          {scene.yearLabel} · Cảnh {String(scene.index).padStart(2, '0')}/10
+                          {scene.yearLabel} · Cảnh {String(scene.index).padStart(2, '0')}/{FULL_SCENES.length}
                         </span>
                       </div>
 
-                      <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold leading-snug text-[var(--ink-primary)] sm:text-3xl">
+                      <h2 className="mt-1 font-[family-name:var(--font-display)] text-lg font-semibold leading-tight text-[var(--ink-primary)] sm:text-3xl md:mt-2 md:leading-snug">
                         {scene.title}
                       </h2>
 
-                      <p className="mt-1 text-sm font-medium text-[var(--ink-secondary)]">
+                      <p className="mt-0.5 text-xs font-medium leading-snug text-[var(--ink-secondary)] md:mt-1 md:text-sm">
                         {scene.subtitle}
                       </p>
 
-                      <p className="mt-4 text-base leading-relaxed text-[var(--ink-primary)]">
+                      <p className="mt-1.5 text-[12.5px] leading-[1.35] text-[var(--ink-primary)] md:mt-4 md:text-base md:leading-relaxed">
                         {scene.narrative}
                       </p>
 
-                      <blockquote className="mt-4 rounded-[4px] border-l-2 border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-4 py-3 font-[family-name:var(--font-display)] text-sm italic leading-relaxed text-[var(--ink-primary)]">
+                      <blockquote className="mt-1.5 rounded-[4px] border-l-2 border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-[family-name:var(--font-display)] text-xs italic leading-[1.35] text-[var(--ink-primary)] md:mt-4 md:px-4 md:py-3 md:text-sm md:leading-relaxed">
                         “{scene.citation.verbatimQuote}”
-                        <footer className="mt-1.5 not-italic font-[family-name:var(--font-sans)] text-xs text-[var(--ink-secondary)]">
+                        <footer className="mt-0.5 not-italic font-[family-name:var(--font-sans)] text-[11px] text-[var(--ink-secondary)] md:mt-1.5 md:text-xs">
                           — {scene.citation.part} · {scene.citation.chapter} ({scene.citation.pageLabel})
                         </footer>
                       </blockquote>
 
-                      <div className="mt-4 flex flex-wrap items-center gap-2">
-                        {scene.featuredEntityIds.map((eid) => {
-                          const ent = HISTORICAL_ENTITIES[eid];
-                          if (!ent) return null;
-                          return (
-                            <button
-                              key={eid}
-                              type="button"
-                              onClick={() => setSelectedEntity(ent)}
-                              data-testid={`entity-open-${eid}`}
-                              className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-cinnabar)]"
-                            >
-                              <UserRound
-                                className="h-3.5 w-3.5 text-[var(--accent-cinnabar)]"
-                                strokeWidth={1.5}
-                                aria-hidden="true"
-                              />
-                              <span>Hồ sơ: {ent.name}</span>
-                            </button>
-                          );
-                        })}
+                      {(scene.featuredEntityIds.length > 0 || scene.audioMood === 'battle') && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 md:mt-4 md:gap-2">
+                          {scene.featuredEntityIds.map((eid) => {
+                            const ent = HISTORICAL_ENTITIES[eid];
+                            if (!ent) return null;
+                            return (
+                              <button
+                                key={eid}
+                                type="button"
+                                onClick={() => setSelectedEntity(ent)}
+                                data-testid={`entity-open-${eid}`}
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-cinnabar)]"
+                              >
+                                <UserRound
+                                  className="h-3.5 w-3.5 text-[var(--accent-cinnabar)]"
+                                  strokeWidth={1.5}
+                                  aria-hidden="true"
+                                />
+                                <span>Hồ sơ: {ent.name}</span>
+                              </button>
+                            );
+                          })}
 
-                        {scene.audioMood === 'battle' && (
-                          <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--accent-cinnabar)]">
-                            <Swords className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                            <span>Âm nhạc: Trống Trận Hào Hùng</span>
-                          </span>
-                        )}
-                      </div>
+                          {scene.audioMood === 'battle' && (
+                            <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--accent-cinnabar)]">
+                              <Swords className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                              <span>Âm nhạc: Trống Trận Hào Hùng</span>
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div
@@ -486,18 +552,34 @@ export function ChronicleExperience() {
                       )}
 
                       {scene.visualMode === 'artwork' && (
-                        <div className="reading-panel rounded-[8px] p-5">
+                        <div className="reading-panel rounded-[8px] p-4 sm:p-5">
                           <div className="text-xs font-semibold text-[var(--accent-bronze)]">
                             Tâm điểm phân cảnh {isCurrent ? '(Đang hiển thị)' : ''}
                           </div>
                           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                            Khi độc giả cuộn tới khúc Hịch Tướng Sĩ và chiến sự chống quân Nguyên-Mông,
-                            bộ máy Web Audio tự động chuyển mượt từ điệu ngũ cung thanh bình sang nhịp
-                            trống trận hào hùng trong 1,8 giây.
+                            {scene.citation.part} — {scene.citation.chapter} ({scene.citation.pageLabel}).
+                            Nhạc nền đồng bộ: <strong className="font-medium text-[var(--ink-primary)]">{sceneTrack.label}</strong>{' '}
+                            (chuyển sắc thái mượt 1,8 giây theo từng Thời đại và 6 đại chiến).
                           </p>
                         </div>
                       )}
                     </div>
+                  </div>
+                )}
+
+                {isLastInEra && nextEraObj && (
+                  <div className="mt-1.5 flex justify-end md:mt-6">
+                    <button
+                      type="button"
+                      onClick={() => stepToEra(nextEraObj.id)}
+                      data-testid="next-era-cta"
+                      className="reading-panel inline-flex min-h-[44px] items-center gap-2 rounded-[4px] px-4 py-2 text-xs font-semibold text-[var(--accent-cinnabar)] transition-colors hover:border-[var(--accent-cinnabar)] sm:text-sm"
+                    >
+                      <span>
+                        Tiếp theo: Thời đại {nextEraObj.orderRoman} — {nextEraObj.title}
+                      </span>
+                      <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    </button>
                   </div>
                 )}
               </div>
@@ -506,10 +588,10 @@ export function ChronicleExperience() {
         })}
       </main>
 
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-6 text-center text-xs text-[var(--ink-secondary)]">
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-5 text-center text-xs text-[var(--ink-secondary)]">
         <div className="mx-auto max-w-7xl px-4">
-          Dòng Chảy Sử Việt · Prototype Giai đoạn 1 (Thời đại I &amp; Thời đại III) · Dựa trên
-          nguyên tác <em>Việt Nam Sử Lược</em> của Trần Trọng Kim (tr. 3–237).
+          Dòng Chảy Sử Việt · Ấn bản Hoàn chỉnh v1.0.0 — Trọn bộ 53 Chương ({FULL_SCENES.length}{' '}
+          phân cảnh) · Dựa trên nguyên tác <em>Việt Nam Sử Lược</em> của Trần Trọng Kim (tr. 3–237).
         </div>
       </footer>
 

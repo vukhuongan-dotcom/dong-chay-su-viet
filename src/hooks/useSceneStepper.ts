@@ -1,29 +1,51 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
-import type { StoryScene } from '@/data/works/viet-nam-su-luoc/types';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import type { EraId, StoryScene } from '@/data/works/viet-nam-su-luoc/types';
 import { LAST_SCENE_STORAGE_KEY } from '@/hooks/useActiveScene';
 
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 interface UseSceneStepperOptions {
-  scenes: StoryScene[];
+  allScenes: StoryScene[];
+  currentEraScenes: StoryScene[];
+  activeEraId: EraId;
   activeSceneId: string;
+  setActiveEraId: (eraId: EraId) => void;
   setActiveSceneId: (id: string) => void;
+  suppressObserverFor: (ms: number) => void;
   disabled?: boolean;
 }
 
 export function useSceneStepper({
-  scenes,
+  allScenes,
+  currentEraScenes,
+  activeEraId,
   activeSceneId,
+  setActiveEraId,
   setActiveSceneId,
+  suppressObserverFor,
   disabled = false,
 }: UseSceneStepperOptions) {
   const lockUntilRef = useRef<number>(0);
   const animRafRef = useRef<number | null>(null);
   const activeIdRef = useRef<string>(activeSceneId);
+  const activeEraIdRef = useRef<EraId>(activeEraId);
+  const currentEraScenesRef = useRef<StoryScene[]>(currentEraScenes);
+  const pendingScrollRef = useRef<{ sceneId: string; instant: boolean } | null>(null);
 
   useEffect(() => {
     activeIdRef.current = activeSceneId;
   }, [activeSceneId]);
+
+  useEffect(() => {
+    activeEraIdRef.current = activeEraId;
+  }, [activeEraId]);
+
+  useEffect(() => {
+    currentEraScenesRef.current = currentEraScenes;
+  }, [currentEraScenes]);
 
   const cancelAnimation = useCallback(() => {
     if (animRafRef.current !== null) {
@@ -32,22 +54,20 @@ export function useSceneStepper({
     }
   }, []);
 
-  const stepToScene = useCallback(
-    (sceneId: string, instant = false) => {
+  const performDomScroll = useCallback(
+    (sceneId: string, instant: boolean) => {
       const el = document.querySelector<HTMLElement>(`section[data-scene-id="${sceneId}"]`);
       if (!el) return;
 
-      setActiveSceneId(sceneId);
-      activeIdRef.current = sceneId;
-      try {
-        window.localStorage.setItem(LAST_SCENE_STORAGE_KEY, sceneId);
-      } catch {
-        // Ignore storage errors
-      }
+      const isFirstInRenderedEra = currentEraScenesRef.current[0]?.id === sceneId;
+      let targetY = 0;
 
-      const headerOffset = sceneId === scenes[0]?.id ? 0 : 60;
-      const rawTop = el.getBoundingClientRect().top + window.scrollY - headerOffset;
-      const targetY = Math.max(0, Math.round(rawTop));
+      if (!isFirstInRenderedEra) {
+        const headerHeight =
+          document.querySelector('header')?.getBoundingClientRect().height ?? 108;
+        const rawTop = el.getBoundingClientRect().top + window.scrollY - headerHeight;
+        targetY = Math.max(0, Math.round(rawTop));
+      }
 
       const reduced =
         typeof window.matchMedia === 'function' &&
@@ -56,6 +76,7 @@ export function useSceneStepper({
       cancelAnimation();
 
       if (instant || reduced) {
+        suppressObserverFor(350);
         window.scrollTo(0, targetY);
         return;
       }
@@ -63,10 +84,12 @@ export function useSceneStepper({
       const startY = window.scrollY;
       const delta = targetY - startY;
       if (Math.abs(delta) < 2) {
+        suppressObserverFor(250);
         window.scrollTo(0, targetY);
         return;
       }
 
+      suppressObserverFor(650);
       const duration = 520;
       const startTime = performance.now();
 
@@ -84,8 +107,53 @@ export function useSceneStepper({
 
       animRafRef.current = requestAnimationFrame(tick);
     },
-    [cancelAnimation, scenes, setActiveSceneId]
+    [cancelAnimation, suppressObserverFor]
   );
+
+  const stepToScene = useCallback(
+    (sceneId: string, instant = false) => {
+      const targetScene = allScenes.find((s) => s.id === sceneId);
+      if (!targetScene) return;
+
+      setActiveSceneId(sceneId);
+      activeIdRef.current = sceneId;
+
+      try {
+        window.localStorage.setItem(LAST_SCENE_STORAGE_KEY, sceneId);
+      } catch {
+        // Ignore storage errors
+      }
+
+      if (targetScene.eraId === activeEraIdRef.current) {
+        performDomScroll(sceneId, instant);
+        return;
+      }
+
+      suppressObserverFor(700);
+      pendingScrollRef.current = { sceneId, instant: true };
+      activeEraIdRef.current = targetScene.eraId;
+      setActiveEraId(targetScene.eraId);
+    },
+    [allScenes, performDomScroll, setActiveEraId, setActiveSceneId, suppressObserverFor]
+  );
+
+  const stepToEra = useCallback(
+    (eraId: EraId) => {
+      const firstScene = allScenes.find((s) => s.eraId === eraId);
+      if (!firstScene) return;
+      stepToScene(firstScene.id, true);
+    },
+    [allScenes, stepToScene]
+  );
+
+  useIsomorphicLayoutEffect(() => {
+    const pending = pendingScrollRef.current;
+    if (!pending) return;
+    if (!currentEraScenes.some((s) => s.id === pending.sceneId)) return;
+
+    pendingScrollRef.current = null;
+    performDomScroll(pending.sceneId, pending.instant);
+  }, [activeEraId, currentEraScenes, performDomScroll]);
 
   useEffect(() => {
     return () => cancelAnimation();
@@ -102,11 +170,11 @@ export function useSceneStepper({
     };
 
     const stepByDelta = (dir: 1 | -1) => {
-      const idx = scenes.findIndex((s) => s.id === activeIdRef.current);
+      const idx = allScenes.findIndex((s) => s.id === activeIdRef.current);
       const safeIdx = idx === -1 ? 0 : idx;
-      const nextIdx = Math.max(0, Math.min(scenes.length - 1, safeIdx + dir));
+      const nextIdx = Math.max(0, Math.min(allScenes.length - 1, safeIdx + dir));
       if (nextIdx !== safeIdx) {
-        stepToScene(scenes[nextIdx].id);
+        stepToScene(allScenes[nextIdx].id);
       }
     };
 
@@ -118,7 +186,7 @@ export function useSceneStepper({
       e.preventDefault();
       const now = Date.now();
       if (now < lockUntilRef.current) return;
-      if (Math.abs(e.deltaY) < 15) return;
+      if (Math.abs(e.deltaY) < 18) return;
 
       lockUntilRef.current = now + 650;
       stepByDelta(e.deltaY > 0 ? 1 : -1);
@@ -132,20 +200,25 @@ export function useSceneStepper({
         e.preventDefault();
         const now = Date.now();
         if (now < lockUntilRef.current) return;
-        lockUntilRef.current = now + 450;
+        lockUntilRef.current = now + 650;
         stepByDelta(1);
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
         e.preventDefault();
         const now = Date.now();
         if (now < lockUntilRef.current) return;
-        lockUntilRef.current = now + 450;
+        lockUntilRef.current = now + 650;
         stepByDelta(-1);
       } else if (e.key === 'Home') {
         e.preventDefault();
-        stepToScene(scenes[0].id);
+        if (allScenes[0]) {
+          stepToScene(allScenes[0].id);
+        }
       } else if (e.key === 'End') {
         e.preventDefault();
-        stepToScene(scenes[scenes.length - 1].id);
+        const last = allScenes[allScenes.length - 1];
+        if (last) {
+          stepToScene(last.id);
+        }
       }
     };
 
@@ -156,7 +229,7 @@ export function useSceneStepper({
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [disabled, scenes, stepToScene]);
+  }, [allScenes, disabled, stepToScene]);
 
-  return { stepToScene };
+  return { stepToScene, stepToEra };
 }

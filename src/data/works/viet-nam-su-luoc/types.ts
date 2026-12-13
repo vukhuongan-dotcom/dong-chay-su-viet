@@ -1,4 +1,13 @@
-export type AudioMood = 'ambient' | 'battle';
+export type EraId = 'era-1' | 'era-2' | 'era-3' | 'era-4' | 'era-5';
+
+export type AudioMood =
+  | 'era-1'
+  | 'era-2'
+  | 'era-3'
+  | 'era-4'
+  | 'era-5'
+  | 'battle'
+  | 'ambient';
 
 export type VisualMode =
   | 'artwork'
@@ -8,9 +17,29 @@ export type VisualMode =
   | 'tactical-battle'
   | 'epilogue';
 
-export type MapStageId = 'van-lang' | 'au-lac' | 'bac-thuoc' | 'dai-viet';
+export type MapStageId =
+  | 'van-lang'
+  | 'au-lac'
+  | 'bac-thuoc'
+  | 'dai-viet'
+  | 'hong-duc-1471'
+  | 'trinh-nguyen'
+  | 'nam-tien-gia-dinh'
+  | 'dai-nam-ba-ky';
 
-export type BattleId = 'bach-dang-938' | 'bach-dang-1288';
+export type BattleId =
+  | 'bach-dang-938'
+  | 'nhu-nguyet-1077'
+  | 'bach-dang-1288'
+  | 'chi-lang-1427'
+  | 'rach-gam-1785'
+  | 'ngoc-hoi-dong-da-1789';
+
+export type DynastyPeriodGroup =
+  | 'bac-thuoc'
+  | 'thong-nhat'
+  | 'phan-tranh'
+  | 'can-kim';
 
 export interface StoryCitation {
   part: string;
@@ -23,8 +52,9 @@ export interface StoryCitation {
 export interface StoryScene {
   id: string;
   index: number;
-  eraId: string;
+  eraId: EraId;
   eraLabel: string;
+  isHero?: boolean;
   yearLabel: string;
   shortYear: string;
   title: string;
@@ -60,7 +90,7 @@ export interface DynastyRecord {
   capital: string;
   startYear: number;
   endYear: number;
-  periodGroup: 'thong-nhat' | 'phan-tranh';
+  periodGroup: DynastyPeriodGroup;
   keyHighlight: string;
   sourcePage: number;
 }
@@ -86,7 +116,7 @@ export interface BattleTacticData {
 }
 
 export interface EraOverview {
-  id: string;
+  id: EraId;
   orderRoman: string;
   title: string;
   spanLabel: string;

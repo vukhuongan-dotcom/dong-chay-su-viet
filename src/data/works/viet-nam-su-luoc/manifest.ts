@@ -4,7 +4,7 @@ export const VIET_NAM_SU_LUOC_MANIFEST: WorkManifest = {
   slug: 'viet-nam-su-luoc',
   title: 'Việt Nam Sử Lược',
   author: 'Trần Trọng Kim',
-  sourceScopeLabel: 'Nguyên tác Trần Trọng Kim (Lời Tựa → Tổng Kết, tr. 3–237)',
+  sourceScopeLabel: 'Nguyên tác Trần Trọng Kim — Trọn bộ 53 Chương (Lời Tựa → Tổng Kết, tr. 3–237)',
   pageRangeMin: 3,
   pageRangeMax: 237,
   eras: [
@@ -26,7 +26,7 @@ export const VIET_NAM_SU_LUOC_MANIFEST: WorkManifest = {
       spanLabel: '111 TCN – 939',
       chapterCount: 6,
       pageRange: 'tr. 17–32',
-      status: 'planned',
+      status: 'active',
       summary:
         'Các cuộc khởi nghĩa Hai Bà Trưng, Bà Triệu, Lý Bôn, Mai Thúc Loan, Phùng Hưng và họ Khúc giữ nền tự chủ suốt 1.050 năm.',
     },
@@ -48,7 +48,7 @@ export const VIET_NAM_SU_LUOC_MANIFEST: WorkManifest = {
       spanLabel: '1528 – 1802',
       chapterCount: 12,
       pageRange: 'tr. 106–168',
-      status: 'planned',
+      status: 'active',
       summary:
         'Nam–Bắc triều, Trịnh–Nguyễn phân tranh mở cõi Đàng Trong, người Âu châu sang Nam, phong trào Tây Sơn và thống nhất giang sơn.',
     },
@@ -59,7 +59,7 @@ export const VIET_NAM_SU_LUOC_MANIFEST: WorkManifest = {
       spanLabel: '1802 – đầu thế kỷ XX (~1902)',
       chapterCount: 16,
       pageRange: 'tr. 169–237',
-      status: 'planned',
+      status: 'active',
       summary:
         'Triều Nguyễn từ Gia Long đến Tự Đức, cuộc xâm lăng của Pháp, phong trào Cần Vương và lời Tổng Kết về chí tự cường.',
     },

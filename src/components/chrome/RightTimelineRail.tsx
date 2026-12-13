@@ -5,43 +5,48 @@ import type { StoryScene } from '@/data/works/viet-nam-su-luoc/types';
 
 interface RightTimelineRailProps {
   scenes: StoryScene[];
+  totalSceneCount: number;
   activeSceneId: string;
+  prevSceneGlobal: StoryScene | null;
+  nextSceneGlobal: StoryScene | null;
   onSelectScene: (sceneId: string) => void;
 }
 
 export function RightTimelineRail({
   scenes,
+  totalSceneCount,
   activeSceneId,
+  prevSceneGlobal,
+  nextSceneGlobal,
   onSelectScene,
 }: RightTimelineRailProps) {
-  const activeIndex = Math.max(
-    0,
-    scenes.findIndex((s) => s.id === activeSceneId)
-  );
-  const prevScene = activeIndex > 0 ? scenes[activeIndex - 1] : null;
-  const nextScene = activeIndex < scenes.length - 1 ? scenes[activeIndex + 1] : null;
+  const isCompact = scenes.length >= 14;
 
   return (
     <aside
       aria-label="Thanh dòng thời gian chuyển cảnh"
       data-testid="right-timeline-rail"
-      className="fixed top-1/2 right-3 z-30 hidden -translate-y-1/2 flex-col items-center gap-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-panel-solid)] px-1.5 py-2 shadow-[var(--shadow-panel)] md:flex lg:right-5"
+      className="fixed top-[calc(50%+36px)] right-3 z-30 hidden -translate-y-1/2 flex-col items-center gap-0.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-panel-solid)] px-1.5 py-1.5 shadow-[var(--shadow-panel)] md:flex lg:right-5"
     >
       <button
         type="button"
-        disabled={!prevScene}
-        onClick={() => prevScene && onSelectScene(prevScene.id)}
+        disabled={!prevSceneGlobal}
+        onClick={() => prevSceneGlobal && onSelectScene(prevSceneGlobal.id)}
         data-testid="timeline-prev-btn"
-        aria-label="Chuyển lên cảnh trước"
+        aria-label={
+          prevSceneGlobal
+            ? `Chuyển lên Cảnh ${prevSceneGlobal.index}: ${prevSceneGlobal.title}`
+            : 'Đã ở cảnh đầu tiên'
+        }
         className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] border border-transparent text-[var(--ink-primary)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <ChevronUp className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
       </button>
 
-      <nav aria-label="Các mốc lịch sử" className="relative flex flex-col items-end gap-0.5 py-1">
+      <nav aria-label="Các mốc lịch sử trong Thời đại" className="relative flex flex-col items-end gap-0.5 py-0.5">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-3 bottom-3 right-[11px] w-[1px] bg-[var(--border-subtle)]"
+          className="pointer-events-none absolute top-2.5 bottom-2.5 right-[11px] w-[1px] bg-[var(--border-subtle)]"
         />
 
         {scenes.map((scene) => {
@@ -55,7 +60,7 @@ export function RightTimelineRail({
                 className="pointer-events-none invisible absolute right-full mr-2.5 whitespace-nowrap rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] opacity-0 shadow-[var(--shadow-panel)] transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
               >
                 <span className="tabular-nums font-semibold text-[var(--accent-cinnabar)]">
-                  Cảnh {String(scene.index).padStart(2, '0')}
+                  Cảnh {String(scene.index).padStart(2, '0')}/{totalSceneCount}
                 </span>
                 {' · '}
                 <span>{scene.title}</span>
@@ -66,8 +71,10 @@ export function RightTimelineRail({
                 onClick={() => onSelectScene(scene.id)}
                 data-testid={`timeline-dot-${scene.id}`}
                 aria-current={isCurrent ? 'step' : undefined}
-                aria-label={`Cảnh ${scene.index}: ${scene.title} (${scene.yearLabel})`}
-                className={`relative z-10 flex min-h-[36px] items-center justify-end gap-2 rounded-[4px] px-1.5 text-right transition-colors ${
+                aria-label={`Cảnh ${scene.index}/${totalSceneCount}: ${scene.title} (${scene.yearLabel})`}
+                className={`relative z-10 flex items-center justify-end gap-2 rounded-[4px] px-1.5 text-right transition-colors ${
+                  isCompact ? 'min-h-[28px]' : 'min-h-[36px]'
+                } ${
                   isCurrent
                     ? 'bg-[var(--bg-surface)] text-[var(--accent-cinnabar)]'
                     : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]'
@@ -102,10 +109,14 @@ export function RightTimelineRail({
 
       <button
         type="button"
-        disabled={!nextScene}
-        onClick={() => nextScene && onSelectScene(nextScene.id)}
+        disabled={!nextSceneGlobal}
+        onClick={() => nextSceneGlobal && onSelectScene(nextSceneGlobal.id)}
         data-testid="timeline-next-btn"
-        aria-label="Chuyển xuống cảnh kế tiếp"
+        aria-label={
+          nextSceneGlobal
+            ? `Chuyển xuống Cảnh ${nextSceneGlobal.index}: ${nextSceneGlobal.title}`
+            : 'Đã ở cảnh cuối cùng'
+        }
         className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] border border-transparent text-[var(--ink-primary)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <ChevronDown className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />

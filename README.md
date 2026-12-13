@@ -1,19 +1,22 @@
-# Dòng Chảy Sử Việt — Triển Lãm Sử Học Tương Tác Scrollytelling
+# Dòng Chảy Sử Việt — Triển Lãm Sử Học Tương Tác Scrollytelling (`v1.0.0`)
 
-Triển lãm sử học tương tác Scrollytelling toàn màn hình `100dvh` (*Editorial Heritage* — Track 2), xây dựng dựa trên nguyên tác ***Việt Nam Sử Lược*** của học giả **Trần Trọng Kim**. Phiên bản Prototype Giai đoạn 1 (`v0.2.1`) gồm **10 phân cảnh** cho **Thời đại I** (*Hồng Bàng – Âu Lạc*) và **Thời đại III** (*Ngô – Lý – Trần kháng Nguyên*).
+Triển lãm sử học tương tác Scrollytelling toàn màn hình `100dvh` (*Editorial Heritage* — Track 2), phủ trọn **100% 53 chương** nguyên tác ***Việt Nam Sử Lược*** của học giả **Trần Trọng Kim** (**56 phân cảnh** xuyên suốt **5 Thời đại**, từ *Lời Tựa* `tr. 3` đến *Tổng Kết* `tr. 237`).
 
-> **Ranh giới sử liệu bất biến:** Toàn bộ trích dẫn, chú thích số chương/trang và mốc sử liệu tuân thủ nguyên văn *Việt Nam Sử Lược* (`tr. 2–237`, đến mốc ~1902), **loại trừ hoàn toàn** phụ lục Niên biểu `1945–1995` của bản số hóa năm 2001 (`tr. 245–252`).
+> **Ranh giới sử liệu bất biến:** Toàn bộ trích dẫn, chú thích số chương/trang và mốc sử liệu tuân thủ nguyên văn *Việt Nam Sử Lược* (`tr. 3–237`, đến mốc ~1902), **loại trừ hoàn toàn** phụ lục Niên biểu `1945–1995` của bản số hóa năm 2001 (`tr. 245–252`).
 
-## Kiến trúc & Tính năng chính
+## Kiến trúc & Tính năng chính (`v1.0.0`)
 
-- **Frontend tĩnh 100% (`Next.js 15 App Router`, `output: 'export'`):** TypeScript + TailwindCSS v4 + Vanilla CSS Tokens tại [`DESIGN.md`](DESIGN.md) (*Giấy Dó* `#FAF7F0` cho Light Mode & *Mực Đêm* `#111318` cho Dark Mode, phông chữ Việt đủ dấu `Newsreader`, `Be Vietnam Pro`, `JetBrains Mono` kèm `tabular-nums`).
-- **Điều hướng Scrollytelling (`useSceneStepper` & `RightTimelineRail`):** Cuộn chuột / phím mũi tên chuyển dứt khoát từng cảnh trên Desktop (khóa quán tính `650ms`, mượt `520ms`), kết hợp thanh Timeline dọc 10 mốc năm bên phải màn hình và chế độ chuyển 2 tab trên Mobile.
+- **Frontend tĩnh 100% (`Next.js 15 App Router`, `output: 'export'`):** TypeScript + TailwindCSS v4 + Vanilla CSS Tokens tại [`DESIGN.md`](DESIGN.md) (*Giấy Dó* `#FAF7F0` cho Light Mode & *Mực Đêm* `#111318` cho Dark Mode, phông chữ Việt đủ dấu `Newsreader`, `Be Vietnam Pro`, `JetBrains Mono` kèm `tabular-nums`), 0 CDN runtime bên ngoài.
+- **Điều hướng phân tầng 5 Thời đại & Scrollytelling liền mạch (`EraSwitcherBar`, `useSceneStepper`, `RightTimelineRail`):**
+  - Thanh chọn 5 Thời đại (`I. Thượng Cổ` · `II. Bắc Thuộc` · `III. Tự Chủ` · `IV. Phân Tranh` · `V. Cận Kim`), render phân đoạn theo từng Thời đại giúp tối ưu hiệu năng và giữ chiều cao Mobile (`390×844`, `DPR=2`) dưới trần `16.384px` của Chromium Skia.
+  - Cuộn chuột / phím mũi tên chuyển dứt khoát từng cảnh (khóa quán tính `650ms`, mượt `520ms`) và tự động chuyển tiếp mượt qua ranh giới giữa các Thời đại, kết hợp `RightTimelineRail` gọn theo Thời đại và nút chuyển Thời đại cuối cảnh.
+  - Ngăn kéo **Mục lục 56 phân cảnh** (`TopChronicleBar`) tích hợp ô tìm kiếm tiếng Việt không dấu theo tên chương, niên đại, Thời đại và danh nhân.
 - **Trực quan hóa sử học & Nghệ thuật:**
-  - `10/10` tranh khắc gỗ / thủy mặc độc bản tại `public/images/eras/`.
-  - **Bản đồ Cương vực (`TerritoryEvolutionMap`):** Nền ảnh địa hình cổ Việt Nam chuẩn hình chữ S có đầy đủ Hoàng Sa & Trường Sa (`public/images/maps/vietnam-relief-base.png`) kết hợp lớp Vector SVG 4 giai đoạn và nhãn đường dẫn chống đè chữ.
-  - **Lược đồ Chiến thuật (`BattleTacticalStage`):** Tái dựng trận Bạch Đằng (`938` & `1288`) kiểu bản đồ quân sự giáo khoa (Sông Bạch Đằng, Bắc Bộ – Vịnh Bắc Bộ, bản đồ định vị có Hoàng Sa/Trường Sa, bảng **CHÚ GIẢI** 2 cột, 4 chế độ diễn biến pha) đồng bộ bảng màu *Editorial Heritage*.
-  - **Biểu đồ Triều đại (`DynastyChronicleChart`):** Trục thời gian các triều đại `939–1802` và hồ sơ 5 nhân vật lịch sử tương tác.
-- **Nhạc nền thích ứng (`AdaptiveAudioEngine`):** Web Audio API tự động equal-power crossfade `1,8s` giữa *Khúc Sử Thanh Bình* (`ambient-history.wav`, 64 BPM) và *Trống Trận Hào Hùng* (`battle-heroic.wav`, 116 BPM) qua cấu hình mở `src/data/audio-config.json`.
+  - **`56/56` tranh khắc gỗ / thủy mặc độc bản** tại `public/images/eras/` (9 tranh `.png` nền tảng + 47 tranh `.webp` `1280×720` tối ưu dung lượng và `loading="lazy"`).
+  - **8 mốc Bản đồ Cương vực (`TerritoryEvolutionMap`):** Nền địa hình cổ Việt Nam chuẩn chữ S có Hoàng Sa & Trường Sa (`public/images/maps/vietnam-relief-base.png`) kết hợp Vector SVG qua 8 giai đoạn (`van-lang` → `dai-nam-ba-ky`).
+  - **6 Lược đồ Chiến thuật Hình 2 (`BattleTacticalStage`):** Tái dựng 6 đại chiến (`Bạch Đằng 938`, `Như Nguyệt 1077`, `Bạch Đằng 1288`, `Chi Lăng 1427`, `Rạch Gầm – Xoài Mút 1785`, `Ngọc Hồi – Đống Đa 1789`) với bản đồ định vị có Hoàng Sa/Trường Sa, bảng **CHÚ GIẢI** 2 cột và 4 chế độ diễn biến pha.
+  - **Biểu đồ Triều đại tới năm 1902 (`DynastyTimelineChart`) & 30 Hồ sơ Danh nhân (`HISTORICAL_ENTITIES`):** Bao quát 4 nhóm thời kỳ (`Bắc thuộc`, `Tự chủ Thống nhất`, `Nam Bắc Phân tranh`, `Cận kim 1802–1902`) và 30 nhân vật lịch sử có trích dẫn xác thực từ nguyên tác.
+- **Bộ máy Nhạc nền 5 Thời đại Lazy-Decode (`AdaptiveAudioEngine`):** Web Audio API tải/giải mã theo nhu cầu và equal-power crossfade `1,8s` qua 5 bản nhạc chủ đề stereo seamless-loop (`era-1-thuong-co.wav` .. `era-5-can-kim.wav`) cùng `battle-heroic.wav` (`116 BPM`) cho 6 đại chiến qua `src/data/audio-config.json`.
 - **An toàn dữ liệu (`Strict Zero-PHI`):** Không thu thập định danh người dùng hay gửi telemetry; chỉ lưu tiến độ cảnh xem dở cục bộ tại `localStorage`.
 
 ## Quản trị Dự án Chuẩn AG (`Rule v2:R02 §5`, `R45`, `R47`)
@@ -30,12 +33,15 @@ npm run dev        # Chạy dev server Next.js
 npm run build      # Xuất bản tĩnh 100% ra thư mục out/
 ```
 
-## Kiểm định chất lượng (6 cổng)
+## Kiểm định chất lượng (7 cổng)
 
 ```bash
+python3 ~/Projects/_agents/scripts/ag_lint.py --check agents_md
+python3 ~/Projects/_agents/scripts/sync_system_infra_to_projects.py --check
 python3 ~/Projects/_agents/scripts/ag_lint.py --check-scaffold . --profile webapp --require-version-md
-python3 ~/Projects/_agents/scripts/project_registry_gate.py verify --repo-root .
+python3 ~/Projects/_agents/scripts/ag_lint.py --check project-registries
 ~/.ag-venv/bin/python3 -m pytest tests/test_historical_integrity.py -v
+npm run build
 ~/.ag-venv/bin/python3 ~/Projects/_agents/skills/web-design-craft/scripts/audit_web_antislop.py out --strict
 ~/.ag-venv/bin/python3 ~/Projects/_agents/skills/web-design-craft/scripts/capture_visual_qa.py http://127.0.0.1:3088 --strict
 ~/.ag-venv/bin/python3 tests/e2e_prototype_verify.py

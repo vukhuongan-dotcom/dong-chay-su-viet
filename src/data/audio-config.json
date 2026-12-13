@@ -1,16 +1,49 @@
 {
   "defaultVolume": 0.45,
+  "crossfadeDurationSec": 1.8,
   "crossfadeSeconds": 1.8,
   "tracks": {
-    "ambient": {
-      "src": "/audio/ambient-history.wav",
-      "label": "Khúc Sử Thanh Bình",
-      "description": "Ngũ cung đàn tranh & sáo trúc (64 BPM)"
+    "era-1": {
+      "src": "/audio/era-1-thuong-co.wav",
+      "label": "Âm Vang Trống Đồng Văn Lang",
+      "bpm": 62,
+      "description": "Ngũ cung trống đồng & sáo trúc bình minh (62 BPM)"
+    },
+    "era-2": {
+      "src": "/audio/era-2-bac-thuoc.wav",
+      "label": "Lửa Ngầm Giao Châu",
+      "bpm": 54,
+      "description": "Đàn bầu thang âm Oán & nhịp trống trầm (54 BPM)"
+    },
+    "era-3": {
+      "src": "/audio/era-3-tu-chu.wav",
+      "label": "Hào Khí Đại Việt",
+      "bpm": 72,
+      "description": "Nhã nhạc Thăng Long đàn tranh & chuông đồng (72 BPM)"
+    },
+    "era-4": {
+      "src": "/audio/era-4-phan-tranh.wav",
+      "label": "Sóng Nước Mở Cõi",
+      "bpm": 78,
+      "description": "Điệu Nam hành đàn nguyệt & sóng nước phương Nam (78 BPM)"
+    },
+    "era-5": {
+      "src": "/audio/era-5-can-kim.wav",
+      "label": "Trầm Tư Cố Đô & Chí Tự Cường",
+      "bpm": 58,
+      "description": "Cổ cầm Huế trầm lắng chuyển hợp âm sáng (58 BPM)"
     },
     "battle": {
       "src": "/audio/battle-heroic.wav",
       "label": "Trống Trận Hào Hùng",
+      "bpm": 116,
       "description": "Nhịp trống trận & chiêng đồng (116 BPM)"
+    },
+    "ambient": {
+      "src": "/audio/era-1-thuong-co.wav",
+      "label": "Âm Vang Trống Đồng Văn Lang",
+      "bpm": 62,
+      "description": "Ngũ cung trống đồng & sáo trúc bình minh (62 BPM)"
     }
   }
 }

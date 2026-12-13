@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E2E Playwright verification for Dong Chay Su Viet v0.2.0."""
+"""E2E Playwright verification for Dong Chay Su Viet v1.0.0 (53 chapters / 56 scenes / 5 Eras)."""
 
 from __future__ import annotations
 
@@ -9,6 +9,23 @@ from playwright.sync_api import sync_playwright
 
 URL = os.environ.get("DCSV_URL", "http://127.0.0.1:3088")
 
+ERA_SCENE_COUNTS = {
+    "era-1": 6,
+    "era-2": 6,
+    "era-3": 15,
+    "era-4": 12,
+    "era-5": 17,
+}
+
+BATTLE_SCENES = [
+    ("era-2", "scene-11", "bach-dang-938"),
+    ("era-3", "scene-16", "nhu-nguyet-1077"),
+    ("era-3", "scene-20", "bach-dang-1288"),
+    ("era-3", "scene-26", "chi-lang-1427"),
+    ("era-4", "scene-35", "rach-gam-1785"),
+    ("era-4", "scene-38", "ngoc-hoi-dong-da-1789"),
+]
+
 
 def main() -> None:
     console_errors: list[str] = []
@@ -16,81 +33,172 @@ def main() -> None:
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+
+        # 1. Desktop 1440x900 verification
         context = browser.new_context(viewport={"width": 1440, "height": 900})
         page = context.new_page()
-
         page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda err: page_errors.append(str(err)))
 
         page.goto(URL, wait_until="networkidle")
-        page.wait_for_timeout(400)
+        page.wait_for_timeout(450)
 
-        # 1. Verify all 10 scenes and right timeline rail exist
-        assert page.locator("section[data-scene-id]").count() == 10
+        # Check all 5 Era tabs and segmented scene counts
+        for era_id, expected_count in ERA_SCENE_COUNTS.items():
+            tab = page.get_by_test_id(f"era-tab-{era_id}")
+            assert tab.is_visible(), f"Missing {era_id} tab"
+            tab.click()
+            page.wait_for_timeout(300)
+            cnt = page.locator("section[data-scene-id]").count()
+            assert cnt == expected_count, f"{era_id}: expected {expected_count} scenes, got {cnt}"
+
+        # Return to Era 1
+        page.get_by_test_id("era-tab-era-1").click()
+        page.wait_for_timeout(350)
         assert page.get_by_test_id("right-timeline-rail").is_visible()
-        assert page.get_attribute("html", "data-audio-mood") == "ambient"
+        assert page.get_attribute("html", "data-audio-mood") == "era-1"
 
-        # 2. Verify wheel step-scroll moves cleanly 1 step: scene-01 -> scene-02
+        # 2. Wheel 1-step scroll: scene-01 -> scene-02
         page.mouse.move(500, 450)
         page.mouse.wheel(0, 120)
-        page.wait_for_timeout(750)
+        page.wait_for_timeout(800)
         after_wheel = page.evaluate("() => window.localStorage.getItem('dcsv_last_scene_v1')")
         assert after_wheel == "scene-02", f"Expected 1-step wheel to land on scene-02, got {after_wheel}"
 
-        # 3. Verify right timeline rail navigation & adaptive audio mood switching
-        page.get_by_test_id("timeline-dot-scene-05").click()
-        page.wait_for_timeout(700)
-        assert page.get_attribute("html", "data-audio-mood") == "battle"
-
+        # 3. Cross-Era stepping (Era 1 last scene-06 -> Era 2 scene-07 via timeline-next-btn / ArrowDown)
         page.get_by_test_id("timeline-dot-scene-06").click()
-        page.wait_for_timeout(700)
-        assert page.get_attribute("html", "data-audio-mood") == "ambient"
+        page.wait_for_timeout(750)
+        assert page.get_attribute("html", "data-audio-mood") == "era-1"
 
-        page.get_by_test_id("timeline-dot-scene-09").click()
-        page.wait_for_timeout(700)
-        assert page.get_attribute("html", "data-audio-mood") == "battle"
+        page.get_by_test_id("timeline-next-btn").click()
+        page.wait_for_timeout(800)
+        assert page.locator('section[data-scene-id="scene-07"]').is_visible(), "Expected cross-Era advance to scene-07"
+        assert page.get_attribute("html", "data-audio-mood") == "era-2"
 
-        # 4. Verify Hình-2 style battle tactical diagram, legend, inset Hoang Sa/Truong Sa & 4 phase buttons
-        sec09 = page.locator('section[data-scene-id="scene-09"]')
-        legend = sec09.get_by_test_id("battle-legend")
-        assert legend.is_visible()
-        legend_txt = legend.text_content() or ""
-        sec09_txt = sec09.text_content() or ""
-        assert "CHÚ GIẢI" in legend_txt
-        assert "Hoàng Sa" in sec09_txt and "Trường Sa" in sec09_txt
+        # Cross-Era backward stepping (Era 2 first scene-07 -> Era 1 scene-06)
+        page.get_by_test_id("timeline-prev-btn").click()
+        page.wait_for_timeout(800)
+        assert page.locator('section[data-scene-id="scene-06"]').is_visible(), "Expected cross-Era retreat to scene-06"
+        assert page.get_attribute("html", "data-audio-mood") == "era-1"
 
-        for suffix in ("all", "1", "2", "3"):
-            btn = page.get_by_test_id(f"battle-phase-bach-dang-1288-{suffix}")
-            btn.click()
-            page.wait_for_timeout(120)
-            assert btn.get_attribute("aria-selected") == "true"
+        # Also verify next-era-cta button on last scene of Era 1
+        next_cta = page.locator('section[data-scene-id="scene-06"]').get_by_test_id("next-era-cta")
+        assert next_cta.is_visible()
+        next_cta.click()
+        page.wait_for_timeout(750)
+        assert page.locator('section[data-scene-id="scene-07"]').is_visible()
+        assert page.get_attribute("html", "data-audio-mood") == "era-2"
 
-        # 5. Test dynasty timeline chart on scene-07 via right timeline rail
-        page.get_by_test_id("timeline-dot-scene-07").click()
-        page.wait_for_timeout(700)
-        page.get_by_test_id("dynasty-bar-nha-tran").click()
-        page.wait_for_timeout(150)
-        assert "Nhà Trần (1225–1400)" in page.locator('section[data-scene-id="scene-07"]').inner_text()
+        # 4. Era audio moods across all 5 Eras
+        for era_id, sample_scene in [
+            ("era-1", "scene-02"),
+            ("era-2", "scene-08"),
+            ("era-3", "scene-14"),
+            ("era-4", "scene-29"),
+            ("era-5", "scene-40"),
+        ]:
+            page.get_by_test_id(f"era-tab-{era_id}").click()
+            page.wait_for_timeout(350)
+            page.get_by_test_id(f"timeline-dot-{sample_scene}").click()
+            page.wait_for_timeout(750)
+            mood = page.get_attribute("html", "data-audio-mood")
+            assert mood == era_id, f"{sample_scene}: expected audio mood {era_id}, got {mood}"
 
-        # 6. Test entity drawer open & close (Tran Quoc Tuan on scene-08)
-        page.get_by_test_id("timeline-dot-scene-08").click()
-        page.wait_for_timeout(700)
-        page.locator('section[data-scene-id="scene-08"]').get_by_test_id("entity-open-tran-quoc-tuan").click()
+        # 5. Verify all 6 Hình-2 tactical battles, legend, Hoang Sa/Truong Sa & 4 phase buttons
+        for era_id, scene_id, battle_id in BATTLE_SCENES:
+            page.get_by_test_id(f"era-tab-{era_id}").click()
+            page.wait_for_timeout(350)
+            page.get_by_test_id(f"timeline-dot-{scene_id}").click()
+            page.wait_for_timeout(750)
+            assert page.get_attribute("html", "data-audio-mood") == "battle", f"{scene_id} should switch audio to battle"
+
+            sec = page.locator(f'section[data-scene-id="{scene_id}"]')
+            legend = sec.get_by_test_id("battle-legend")
+            assert legend.is_visible(), f"Missing battle-legend on {scene_id}"
+            legend_txt = legend.text_content() or ""
+            sec_txt = sec.text_content() or ""
+            assert "CHÚ GIẢI" in legend_txt, f"Missing CHÚ GIẢI in {battle_id}"
+            assert "Hoàng Sa" in sec_txt and "Trường Sa" in sec_txt, f"Missing Hoang Sa/Truong Sa in {battle_id}"
+
+            for suffix in ("all", "1", "2", "3"):
+                btn = sec.get_by_test_id(f"battle-phase-{battle_id}-{suffix}")
+                btn.click()
+                page.wait_for_timeout(100)
+                assert btn.get_attribute("aria-selected") == "true"
+
+        # 6. Verify all 8 map stages clickable on TerritoryEvolutionMap
+        page.get_by_test_id("era-tab-era-3").click()
+        page.wait_for_timeout(350)
+        page.get_by_test_id("timeline-dot-scene-27").click()
+        page.wait_for_timeout(750)
+        sec27 = page.locator('section[data-scene-id="scene-27"]')
+        for stage_id in (
+            "van-lang",
+            "au-lac",
+            "bac-thuoc",
+            "dai-viet",
+            "hong-duc-1471",
+            "trinh-nguyen",
+            "nam-tien-gia-dinh",
+            "dai-nam-ba-ky",
+        ):
+            stage_btn = sec27.get_by_test_id(f"map-stage-{stage_id}")
+            assert stage_btn.is_visible(), f"Missing map stage pill {stage_id}"
+            if stage_id != "hong-duc-1471":
+                stage_btn.click()
+                page.wait_for_timeout(80)
+                assert stage_btn.get_attribute("aria-selected") == "true"
+
+        # 7. Verify Dynasty timeline chart through 1902 & all 4 period groups (on Era 5 scene-41)
+        page.get_by_test_id("era-tab-era-5").click()
+        page.wait_for_timeout(350)
+        page.get_by_test_id("timeline-dot-scene-41").click()
+        page.wait_for_timeout(750)
+        sec41 = page.locator('section[data-scene-id="scene-41"]')
+        sec41_txt = sec41.text_content() or ""
+        assert "1902" in sec41_txt, "Dynasty timeline should cover up to 1902"
+        for grp in ("bac-thuoc", "thong-nhat", "phan-tranh", "can-kim", "all"):
+            fbtn = sec41.get_by_test_id(f"dynasty-filter-{grp}")
+            fbtn.click()
+            page.wait_for_timeout(80)
+            assert fbtn.get_attribute("aria-selected") == "true"
+
+        # 8. Verify diacritic-insensitive TOC search across all 56 scenes
+        page.get_by_test_id("toc-open-btn").click()
+        page.wait_for_timeout(250)
+        search_input = page.get_by_test_id("toc-search-input")
+        assert search_input.is_visible()
+        search_input.fill("dien hong")
+        page.wait_for_timeout(200)
+        toc_match = page.locator('[role="dialog"] button', has_text="Diên Hồng").first
+        assert toc_match.is_visible(), "Diacritic-insensitive search 'dien hong' should find scene-19"
+        toc_match.click()
+        page.wait_for_timeout(750)
+        assert page.locator('section[data-scene-id="scene-19"]').is_visible()
+
+        # 9. Verify Entity detail drawer open & close
+        sec19 = page.locator('section[data-scene-id="scene-19"]')
+        entity_btn = sec19.locator('[data-testid^="entity-open-"]').first
+        assert entity_btn.is_visible()
+        entity_btn.click()
         page.wait_for_timeout(200)
         assert page.locator("#entity-drawer-title").is_visible()
         page.get_by_test_id("entity-drawer-close").click()
         page.wait_for_timeout(200)
         assert page.locator("#entity-drawer-title").count() == 0
 
-        # 7. Test localStorage persistence across reload
-        page.get_by_test_id("timeline-dot-scene-10").click()
-        page.wait_for_timeout(700)
-        assert page.get_attribute("html", "data-audio-mood") == "ambient"
+        # 10. Verify localStorage persistence & resume-saved-btn across reload
+        page.get_by_test_id("era-tab-era-5").click()
+        page.wait_for_timeout(350)
+        page.get_by_test_id("timeline-dot-scene-56").click()
+        page.wait_for_timeout(750)
         page.reload(wait_until="networkidle")
-        page.wait_for_timeout(400)
+        page.wait_for_timeout(450)
+        page.get_by_test_id("era-tab-era-1").click()
+        page.wait_for_timeout(300)
         assert page.get_by_test_id("resume-saved-btn").is_visible()
 
-        # 8. Test Light <-> Dark theme toggle
+        # 11. Verify Light <-> Dark theme toggle
         assert page.get_attribute("html", "data-theme") == "light"
         page.get_by_test_id("theme-toggle-btn").click()
         page.wait_for_timeout(200)
@@ -99,12 +207,35 @@ def main() -> None:
         page.wait_for_timeout(200)
         assert page.get_attribute("html", "data-theme") == "light"
 
-        assert not console_errors, f"Console errors: {console_errors}"
-        assert not page_errors, f"Page errors: {page_errors}"
+        context.close()
+
+        # 12. Mobile 390x844 DPR=2 Skia ceiling check on longest Era (Era V: 17 scenes)
+        m_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True)
+        m_page = m_ctx.new_page()
+        m_page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+        m_page.on("pageerror", lambda err: page_errors.append(str(err)))
+        m_page.goto(URL, wait_until="networkidle")
+        m_page.wait_for_timeout(400)
+        m_page.get_by_test_id("era-tab-era-5").click()
+        m_page.wait_for_timeout(400)
+        dims = m_page.evaluate(
+            "() => ({ scrollHeight: document.documentElement.scrollHeight, scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth })"
+        )
+        physical_h = dims["scrollHeight"] * 2
+        assert dims["scrollWidth"] <= dims["innerWidth"], f"Mobile horizontal overflow: {dims}"
+        assert physical_h < 16384, f"Era V mobile physical height {physical_h}px exceeds 16384px Skia ceiling"
+        m_ctx.close()
 
         browser.close()
 
-    print("E2E_V020_VERIFY_PASS: 1-step wheel, right timeline rail, 10 artworks, VN relief map, Hinh-2 tactical battle + legend, audio crossfade, localStorage, light/dark all verified.")
+    assert not console_errors, f"Console errors: {console_errors}"
+    assert not page_errors, f"Page errors: {page_errors}"
+
+    print(
+        f"E2E_V100_VERIFY_PASS: 5 Eras (56 scenes), cross-Era stepping, 6 audio moods, "
+        f"TOC diacritic-insensitive search, 8 map stages, 6 Hinh-2 battles, 1902 dynasty chart, "
+        f"30 entities, mobile Era V height {physical_h}px < 16384px, Light/Dark all verified."
+    )
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 import audioConfig from '@/data/audio-config.json';
-import type { AudioMood } from '@/data/works/viet-nam-su-luoc/types';
+import type { AudioMood, EraId } from '@/data/works/viet-nam-su-luoc/types';
 
 export interface AudioEngineStatus {
   isReady: boolean;
@@ -10,21 +10,37 @@ export interface AudioEngineStatus {
   error: string | null;
 }
 
+interface AudioTrackMeta {
+  src: string;
+  label: string;
+  bpm: number;
+  description?: string;
+}
+
+interface AudioDeck {
+  mood: AudioMood;
+  src: string;
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+  cleanupTimer: ReturnType<typeof setTimeout> | null;
+}
+
+const CURVE_STEPS = 64;
+const ERA_SEQUENCE: EraId[] = ['era-1', 'era-2', 'era-3', 'era-4', 'era-5'];
+
 export class AdaptiveAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private gains: Record<AudioMood, GainNode | null> = {
-    ambient: null,
-    battle: null,
-  };
-  private buffers: Record<AudioMood, AudioBuffer | null> = {
-    ambient: null,
-    battle: null,
-  };
-  private sourcesStarted = false;
+  private bufferCache = new Map<string, AudioBuffer>();
+  private inFlightDecodes = new Map<string, Promise<AudioBuffer>>();
+  private activeDeck: AudioDeck | null = null;
+  private outgoingDecks = new Set<AudioDeck>();
+  private transitionToken = 0;
+
+  private hasInitialized = false;
   private isPlaying = false;
   private isLoading = false;
-  private currentMood: AudioMood = 'ambient';
+  private currentMood: AudioMood = 'era-1';
   private volume: number = audioConfig.defaultVolume ?? 0.45;
   private error: string | null = null;
   private listeners = new Set<(status: AudioEngineStatus) => void>();
@@ -39,13 +55,25 @@ export class AdaptiveAudioEngine {
 
   public getStatus(): AudioEngineStatus {
     return {
-      isReady: this.sourcesStarted,
+      isReady: this.hasInitialized,
       isPlaying: this.isPlaying,
       isLoading: this.isLoading,
       mood: this.currentMood,
       volume: this.volume,
       error: this.error,
     };
+  }
+
+  private getCrossfadeSeconds(): number {
+    return audioConfig.crossfadeDurationSec ?? audioConfig.crossfadeSeconds ?? 1.8;
+  }
+
+  private getTrackMeta(mood: AudioMood): AudioTrackMeta {
+    const tracks = audioConfig.tracks as Record<string, AudioTrackMeta>;
+    if (mood === 'ambient') {
+      return tracks['ambient'] ?? tracks['era-1'];
+    }
+    return tracks[mood] ?? tracks['era-1'];
   }
 
   private emit(): void {
@@ -60,68 +88,27 @@ export class AdaptiveAudioEngine {
     this.listeners.forEach((cb) => cb(snap));
   }
 
-  private async ensureInitialized(): Promise<void> {
-    if (this.sourcesStarted || typeof window === 'undefined') {
-      return;
+  private ensureContext(): boolean {
+    if (typeof window === 'undefined') {
+      return false;
     }
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) {
-      this.error = 'Trình duyệt không hỗ trợ Web Audio API.';
-      this.emit();
-      return;
+    if (!this.ctx) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) {
+        this.error = 'Trình duyệt không hỗ trợ Web Audio API.';
+        this.emit();
+        return false;
+      }
+      this.ctx = new AudioCtx();
     }
-
-    this.isLoading = true;
-    this.error = null;
-    this.emit();
-
-    try {
-      if (!this.ctx) {
-        this.ctx = new AudioCtx();
-      }
-      if (this.ctx.state === 'suspended') {
-        await this.ctx.resume();
-      }
-
-      if (!this.masterGain) {
-        this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
-        this.masterGain.connect(this.ctx.destination);
-      }
-
-      const [ambientBuf, battleBuf] = await Promise.all([
-        this.fetchAndDecode(audioConfig.tracks.ambient.src),
-        this.fetchAndDecode(audioConfig.tracks.battle.src),
-      ]);
-
-      this.buffers.ambient = ambientBuf;
-      this.buffers.battle = battleBuf;
-
-      (['ambient', 'battle'] as AudioMood[]).forEach((mood) => {
-        if (!this.ctx || !this.masterGain || !this.buffers[mood]) return;
-        const gainNode = this.ctx.createGain();
-        const initialGain = mood === this.currentMood ? 1 : 0;
-        gainNode.gain.setValueAtTime(initialGain, this.ctx.currentTime);
-        gainNode.connect(this.masterGain);
-
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.buffers[mood];
-        src.loop = true;
-        src.connect(gainNode);
-        src.start(0);
-
-        this.gains[mood] = gainNode;
-      });
-
-      this.sourcesStarted = true;
-    } catch {
-      this.error = 'Không thể tải tệp âm thanh lịch sử.';
-    } finally {
-      this.isLoading = false;
-      this.emit();
+    if (!this.masterGain) {
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+      this.masterGain.connect(this.ctx.destination);
     }
+    return true;
   }
 
   private async fetchAndDecode(url: string): Promise<AudioBuffer> {
@@ -136,23 +123,227 @@ export class AdaptiveAudioEngine {
     return this.ctx.decodeAudioData(arr);
   }
 
+  private getOrLoadBuffer(src: string): Promise<AudioBuffer> {
+    const cached = this.bufferCache.get(src);
+    if (cached) {
+      return Promise.resolve(cached);
+    }
+    const existing = this.inFlightDecodes.get(src);
+    if (existing) {
+      return existing;
+    }
+    const promise = this.fetchAndDecode(src)
+      .then((buf) => {
+        this.bufferCache.set(src, buf);
+        this.inFlightDecodes.delete(src);
+        return buf;
+      })
+      .catch((err) => {
+        this.inFlightDecodes.delete(src);
+        throw err;
+      });
+    this.inFlightDecodes.set(src, promise);
+    return promise;
+  }
+
+  private preloadAdjacentEra(mood: AudioMood): void {
+    const canonical: EraId | null =
+      mood === 'ambient'
+        ? 'era-1'
+        : ERA_SEQUENCE.includes(mood as EraId)
+          ? (mood as EraId)
+          : null;
+    if (!canonical) return;
+    const idx = ERA_SEQUENCE.indexOf(canonical);
+    const nextEra = ERA_SEQUENCE[idx + 1];
+    if (!nextEra || !this.ctx) return;
+    const nextSrc = this.getTrackMeta(nextEra).src;
+    if (this.bufferCache.has(nextSrc) || this.inFlightDecodes.has(nextSrc)) return;
+    void this.getOrLoadBuffer(nextSrc).catch(() => undefined);
+  }
+
+  private scheduleEqualPowerFade(
+    param: AudioParam,
+    startGain: number,
+    direction: 'in' | 'out',
+    fadeSeconds: number,
+    now: number
+  ): void {
+    if (typeof param.cancelAndHoldAtTime === 'function') {
+      param.cancelAndHoldAtTime(now);
+    } else {
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(startGain, now);
+    }
+
+    if (fadeSeconds <= 0.02) {
+      param.setValueAtTime(direction === 'in' ? 1.0 : 0.0, now);
+      return;
+    }
+
+    const curve = new Float32Array(CURVE_STEPS);
+    for (let i = 0; i < CURVE_STEPS; i++) {
+      const p = i / (CURVE_STEPS - 1);
+      const angle = p * (Math.PI / 2);
+      curve[i] =
+        direction === 'in'
+          ? startGain + (1.0 - startGain) * Math.sin(angle)
+          : startGain * Math.cos(angle);
+    }
+
+    const t0 = now + 0.01;
+    try {
+      param.setValueCurveAtTime(curve, t0, fadeSeconds);
+    } catch {
+      param.setValueAtTime(startGain, now);
+      param.linearRampToValueAtTime(direction === 'in' ? 1.0 : 0.0001, t0 + fadeSeconds);
+    }
+  }
+
+  private disposeDeck(deck: AudioDeck): void {
+    if (deck.cleanupTimer !== null) {
+      clearTimeout(deck.cleanupTimer);
+      deck.cleanupTimer = null;
+    }
+    try {
+      deck.source.stop();
+    } catch {
+      // Source may already be stopped
+    }
+    try {
+      deck.source.disconnect();
+    } catch {
+      // Ignore disconnect errors
+    }
+    try {
+      deck.gain.disconnect();
+    } catch {
+      // Ignore disconnect errors
+    }
+    this.outgoingDecks.delete(deck);
+  }
+
+  private async activateMoodDeck(mood: AudioMood, fadeSeconds: number): Promise<void> {
+    if (!this.ensureContext() || !this.ctx || !this.masterGain) {
+      return;
+    }
+
+    const token = ++this.transitionToken;
+    const { src } = this.getTrackMeta(mood);
+
+    if (this.activeDeck && this.activeDeck.src === src) {
+      this.activeDeck.mood = mood;
+      const now = this.ctx.currentTime;
+      const currentVal = this.activeDeck.gain.gain.value;
+      if (currentVal < 0.99) {
+        this.scheduleEqualPowerFade(this.activeDeck.gain.gain, currentVal, 'in', fadeSeconds, now);
+      }
+      this.preloadAdjacentEra(mood);
+      return;
+    }
+
+    const needsLoad = !this.bufferCache.has(src);
+    if (needsLoad) {
+      this.isLoading = true;
+      this.error = null;
+      this.emit();
+    }
+
+    try {
+      const buffer = await this.getOrLoadBuffer(src);
+      if (token !== this.transitionToken) {
+        return;
+      }
+      this.isLoading = false;
+
+      if (!this.ctx || !this.masterGain || !this.isPlaying) {
+        this.emit();
+        return;
+      }
+
+      const now = this.ctx.currentTime;
+      const incomingGain = this.ctx.createGain();
+      const outgoing = this.activeDeck;
+      const shouldCrossfade = Boolean(outgoing) && fadeSeconds > 0.02;
+
+      incomingGain.gain.setValueAtTime(shouldCrossfade ? 0.0 : 1.0, now);
+      incomingGain.connect(this.masterGain);
+
+      const incomingSource = this.ctx.createBufferSource();
+      incomingSource.buffer = buffer;
+      incomingSource.loop = true;
+      incomingSource.connect(incomingGain);
+      incomingSource.start(0);
+
+      const incomingDeck: AudioDeck = {
+        mood,
+        src,
+        source: incomingSource,
+        gain: incomingGain,
+        cleanupTimer: null,
+      };
+
+      if (shouldCrossfade && outgoing) {
+        const outStart = outgoing.gain.gain.value;
+        this.scheduleEqualPowerFade(outgoing.gain.gain, outStart, 'out', fadeSeconds, now);
+        this.scheduleEqualPowerFade(incomingGain.gain, 0.0, 'in', fadeSeconds, now);
+
+        this.outgoingDecks.add(outgoing);
+        outgoing.cleanupTimer = setTimeout(() => {
+          this.disposeDeck(outgoing);
+        }, Math.ceil((fadeSeconds + 0.15) * 1000));
+      } else if (outgoing) {
+        this.disposeDeck(outgoing);
+      }
+
+      this.activeDeck = incomingDeck;
+      this.hasInitialized = true;
+      this.error = null;
+      this.emit();
+      this.preloadAdjacentEra(mood);
+    } catch {
+      if (token === this.transitionToken) {
+        this.isLoading = false;
+        this.error = 'Không thể tải tệp âm thanh lịch sử.';
+        this.emit();
+      }
+    }
+  }
+
   public async startOrResume(): Promise<void> {
-    await this.ensureInitialized();
-    if (this.ctx && this.ctx.state === 'suspended') {
+    if (!this.ensureContext() || !this.ctx || !this.masterGain) {
+      return;
+    }
+
+    if (this.ctx.state === 'suspended') {
       await this.ctx.resume();
     }
-    if (this.sourcesStarted && this.masterGain && this.ctx) {
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-      this.masterGain.gain.linearRampToValueAtTime(this.volume, now + 0.35);
-      this.isPlaying = true;
-      this.applyMoodGains(0.5);
+
+    this.isPlaying = true;
+    this.error = null;
+
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+    this.masterGain.gain.linearRampToValueAtTime(this.volume, now + 0.35);
+
+    const targetSrc = this.getTrackMeta(this.currentMood).src;
+    if (!this.activeDeck || this.activeDeck.src !== targetSrc) {
+      const fadeSec = this.activeDeck ? this.getCrossfadeSeconds() : 0;
+      this.emit();
+      await this.activateMoodDeck(this.currentMood, fadeSec);
+      return;
     }
+
+    this.hasInitialized = true;
     this.emit();
   }
 
   public async pause(): Promise<void> {
+    this.transitionToken++;
+    this.isPlaying = false;
+    this.isLoading = false;
+
     if (this.ctx && this.masterGain) {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
@@ -166,7 +357,6 @@ export class AdaptiveAudioEngine {
         }, 280);
       }
     }
-    this.isPlaying = false;
     this.emit();
   }
 
@@ -183,27 +373,11 @@ export class AdaptiveAudioEngine {
       return;
     }
     this.currentMood = mood;
-    this.applyMoodGains(audioConfig.crossfadeSeconds ?? 1.8);
     this.emit();
-  }
 
-  private applyMoodGains(fadeSeconds: number): void {
-    if (!this.ctx || !this.sourcesStarted) return;
-    const now = this.ctx.currentTime;
-    const ambientGain = this.gains.ambient;
-    const battleGain = this.gains.battle;
-    if (!ambientGain || !battleGain) return;
-
-    const targetAmbient = this.currentMood === 'ambient' ? 1.0 : 0.0001;
-    const targetBattle = this.currentMood === 'battle' ? 1.0 : 0.0001;
-
-    ambientGain.gain.cancelScheduledValues(now);
-    ambientGain.gain.setValueAtTime(ambientGain.gain.value, now);
-    ambientGain.gain.linearRampToValueAtTime(targetAmbient, now + fadeSeconds);
-
-    battleGain.gain.cancelScheduledValues(now);
-    battleGain.gain.setValueAtTime(battleGain.gain.value, now);
-    battleGain.gain.linearRampToValueAtTime(targetBattle, now + fadeSeconds);
+    if (this.isPlaying && this.ctx) {
+      void this.activateMoodDeck(mood, this.getCrossfadeSeconds());
+    }
   }
 
   public setVolume(nextVol: number): void {
@@ -218,12 +392,23 @@ export class AdaptiveAudioEngine {
   }
 
   public dispose(): void {
+    this.transitionToken++;
+    if (this.activeDeck) {
+      this.disposeDeck(this.activeDeck);
+      this.activeDeck = null;
+    }
+    Array.from(this.outgoingDecks).forEach((deck) => this.disposeDeck(deck));
+    this.bufferCache.clear();
+    this.inFlightDecodes.clear();
+
     if (this.ctx) {
       this.ctx.close().catch(() => undefined);
       this.ctx = null;
     }
-    this.sourcesStarted = false;
+    this.masterGain = null;
+    this.hasInitialized = false;
     this.isPlaying = false;
+    this.isLoading = false;
     this.listeners.clear();
   }
 }
