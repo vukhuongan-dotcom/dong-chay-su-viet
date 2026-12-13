@@ -10,9 +10,7 @@ import {
   History,
   Play,
   Sparkles,
-  Swords,
 } from 'lucide-react';
-import audioConfig from '@/data/audio-config.json';
 import { RightTimelineRail } from '@/components/chrome/RightTimelineRail';
 import { TopChronicleBar } from '@/components/chrome/TopChronicleBar';
 import { EraPageFlipOverlay } from '@/components/scrolly/EraPageFlipOverlay';
@@ -214,11 +212,6 @@ export function ChronicleExperience() {
     ? FULL_SCENES.find((s) => s.id === savedSceneId) ?? null
     : null;
 
-  const tracks = audioConfig.tracks as Record<
-    string,
-    { src: string; label: string; bpm?: number; description?: string }
-  >;
-
   return (
     <div className="relative w-full bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <TopChronicleBar
@@ -266,8 +259,6 @@ export function ChronicleExperience() {
           const isCurrent = scene.id === activeSceneId;
           const isFirstInEra = idxInEra === 0;
           const isLastInEra = idxInEra === currentEraScenes.length - 1;
-          const sceneTrack =
-            tracks[scene.audioMood] ?? tracks[scene.eraId] ?? tracks.ambient ?? { label: 'Nhạc Sử Việt' };
 
           return (
             <section
@@ -566,7 +557,7 @@ export function ChronicleExperience() {
                         </footer>
                       </blockquote>
 
-                      {(scene.featuredEntityIds.length > 0 || scene.audioMood === 'battle') && (
+                      {scene.featuredEntityIds.length > 0 && (
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 md:mt-4 md:gap-2">
                           {scene.featuredEntityIds.map((eid) => {
                             const ent = HISTORICAL_ENTITIES[eid];
@@ -584,13 +575,6 @@ export function ChronicleExperience() {
                               </button>
                             );
                           })}
-
-                          {scene.audioMood === 'battle' && (
-                            <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--accent-cinnabar)]">
-                              <Swords className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                              <span>Âm nhạc: Trống Trận Hào Hùng</span>
-                            </span>
-                          )}
                         </div>
                       )}
                     </div>
@@ -616,8 +600,7 @@ export function ChronicleExperience() {
                           </div>
                           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                             {scene.citation.part} — {scene.citation.chapter} ({scene.citation.pageLabel}).
-                            Nhạc nền đồng bộ: <strong className="font-medium text-[var(--ink-primary)]">{sceneTrack.label}</strong>{' '}
-                            (chuyển sắc thái mượt 1,8 giây theo từng Thời đại và 6 đại chiến).
+                            {scene.artworkAlt ? ` ${scene.artworkAlt}.` : ''}
                           </p>
                         </div>
                       )}

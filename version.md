@@ -7,6 +7,11 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-13
+
+### Changed
+- Bỏ nhãn và dòng nhạc nền lặp lại trong phần chi tiết cảnh (v1.3.3) (`[FEAT-012]`).
+
 ## [1.3.2] - 2026-12-13
 
 ### Fixed
