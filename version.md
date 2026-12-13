@@ -7,6 +7,9 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+### Added
+- Lưu quy tắc chỉ xem trên GitHub Pages, không mở bản local trong AGENTS.md (`[FEAT-015]`).
+
 ## [1.4.1] - 2026-12-13
 
 ### Changed
