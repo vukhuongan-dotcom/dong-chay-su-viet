@@ -252,7 +252,46 @@ def main() -> None:
         assert scene12_metrics["visualBottom"] is not None and scene12_metrics["visualBottom"] <= 902, f"scene-12 visual card clips bottom: {scene12_metrics}"
         assert scene12_metrics["dynScrollH"] > scene12_metrics["dynClientH"], f"scene-12 dynasty list should support inner scroll: {scene12_metrics}"
 
+        # 11c. Verify 3D book page-flip transition on Era switches (FEAT-006)
+        page.get_by_test_id("era-tab-era-1").click()
+        page.wait_for_timeout(850)
+
+        page.get_by_test_id("era-tab-era-2").click()
+        flip_fwd = page.wait_for_selector('[data-testid="era-page-flip-overlay"]', state="attached", timeout=1000)
+        assert flip_fwd.get_attribute("data-direction") == "forward", "Expected forward direction on era-1 -> era-2"
+        assert flip_fwd.get_attribute("data-to-era") == "era-2", "Expected data-to-era=era-2"
+        page.wait_for_timeout(850)
+        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Forward page-flip overlay did not unmount cleanly"
+
+        page.get_by_test_id("era-tab-era-1").click()
+        flip_bwd = page.wait_for_selector('[data-testid="era-page-flip-overlay"]', state="attached", timeout=1000)
+        assert flip_bwd.get_attribute("data-direction") == "backward", "Expected backward direction on era-2 -> era-1"
+        assert flip_bwd.get_attribute("data-to-era") == "era-1", "Expected data-to-era=era-1"
+        page.wait_for_timeout(850)
+        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Backward page-flip overlay did not unmount cleanly"
+
+        # Rapid interruption: click era-3 then immediately click era-5 after 120ms
+        page.get_by_test_id("era-tab-era-3").click()
+        page.wait_for_timeout(120)
+        page.get_by_test_id("era-tab-era-5").click()
+        page.wait_for_timeout(900)
+        assert page.get_attribute("main", "data-active-era") == "era-5", "Rapid era switch should settle on era-5"
+        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Rapid switch left a stuck flip overlay"
+
         context.close()
+
+        # Verify prefers-reduced-motion disables the 3D overlay cleanly
+        rm_ctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        rm_page = rm_ctx.new_page()
+        rm_page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+        rm_page.on("pageerror", lambda err: page_errors.append(str(err)))
+        rm_page.goto(URL, wait_until="networkidle")
+        rm_page.wait_for_timeout(300)
+        rm_page.get_by_test_id("era-tab-era-2").click()
+        rm_page.wait_for_timeout(150)
+        assert rm_page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Reduced motion should skip page-flip overlay"
+        assert rm_page.get_attribute("main", "data-active-era") == "era-2"
+        rm_ctx.close()
 
         # 12. Mobile 390x844 DPR=2 Skia ceiling check on longest Era (Era V: 17 scenes)
         m_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True)

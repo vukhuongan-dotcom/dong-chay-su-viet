@@ -36,6 +36,7 @@ export class AdaptiveAudioEngine {
   private activeDeck: AudioDeck | null = null;
   private outgoingDecks = new Set<AudioDeck>();
   private transitionToken = 0;
+  private pageTurnBuffer: AudioBuffer | null = null;
 
   private hasInitialized = false;
   private isPlaying = false;
@@ -391,6 +392,93 @@ export class AdaptiveAudioEngine {
     this.emit();
   }
 
+  private getOrCreatePageTurnBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.pageTurnBuffer && this.pageTurnBuffer.sampleRate === ctx.sampleRate) {
+      return this.pageTurnBuffer;
+    }
+
+    const durationSec = 0.38;
+    const frameCount = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
+    const buffer = ctx.createBuffer(2, frameCount, ctx.sampleRate);
+    const attackSamples = Math.max(1, Math.floor(ctx.sampleRate * 0.045));
+    const holdEndSample = Math.floor(ctx.sampleRate * 0.15);
+
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < frameCount; i++) {
+        const white = Math.random() * 2 - 1;
+        prev = prev * 0.65 + white * 0.35;
+
+        let env = 1;
+        if (i < attackSamples) {
+          env = i / attackSamples;
+        } else if (i > holdEndSample) {
+          const decayProgress = (i - holdEndSample) / Math.max(1, frameCount - holdEndSample);
+          env = Math.pow(Math.max(0, 1 - decayProgress), 2);
+        }
+        data[i] = prev * env * 0.55;
+      }
+    }
+
+    this.pageTurnBuffer = buffer;
+    return buffer;
+  }
+
+  public playPageTurn(direction: 'forward' | 'backward' = 'forward'): void {
+    if (
+      !this.isPlaying ||
+      !this.ctx ||
+      this.ctx.state !== 'running' ||
+      !this.masterGain ||
+      this.volume <= 0.01
+    ) {
+      return;
+    }
+
+    try {
+      const ctx = this.ctx;
+      const now = ctx.currentTime;
+      const source = ctx.createBufferSource();
+      source.buffer = this.getOrCreatePageTurnBuffer(ctx);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.setValueAtTime(1.6, now);
+
+      if (direction === 'forward') {
+        filter.frequency.setValueAtTime(1050, now);
+        filter.frequency.linearRampToValueAtTime(2300, now + 0.13);
+        filter.frequency.linearRampToValueAtTime(850, now + 0.36);
+      } else {
+        filter.frequency.setValueAtTime(920, now);
+        filter.frequency.linearRampToValueAtTime(1950, now + 0.13);
+        filter.frequency.linearRampToValueAtTime(780, now + 0.36);
+      }
+
+      const turnGain = ctx.createGain();
+      turnGain.gain.setValueAtTime(0.22, now);
+
+      source.connect(filter);
+      filter.connect(turnGain);
+      turnGain.connect(this.masterGain);
+
+      source.onended = () => {
+        try {
+          source.disconnect();
+          filter.disconnect();
+          turnGain.disconnect();
+        } catch {
+          // Ignore cleanup errors
+        }
+      };
+
+      source.start(now);
+    } catch {
+      // Ignore Web Audio scheduling errors
+    }
+  }
+
   public dispose(): void {
     this.transitionToken++;
     if (this.activeDeck) {
@@ -400,6 +488,7 @@ export class AdaptiveAudioEngine {
     Array.from(this.outgoingDecks).forEach((deck) => this.disposeDeck(deck));
     this.bufferCache.clear();
     this.inFlightDecodes.clear();
+    this.pageTurnBuffer = null;
 
     if (this.ctx) {
       this.ctx.close().catch(() => undefined);

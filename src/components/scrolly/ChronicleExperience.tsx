@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
@@ -16,6 +16,7 @@ import {
 import audioConfig from '@/data/audio-config.json';
 import { RightTimelineRail } from '@/components/chrome/RightTimelineRail';
 import { TopChronicleBar } from '@/components/chrome/TopChronicleBar';
+import { EraPageFlipOverlay } from '@/components/scrolly/EraPageFlipOverlay';
 import { BattleTacticalStage } from '@/components/visuals/BattleTacticalStage';
 import { DynastyTimelineChart } from '@/components/visuals/DynastyTimelineChart';
 import { EntityDetailDrawer } from '@/components/visuals/EntityDetailDrawer';
@@ -23,9 +24,9 @@ import { TerritoryEvolutionMap } from '@/components/visuals/TerritoryEvolutionMa
 import { HISTORICAL_ENTITIES } from '@/data/works/viet-nam-su-luoc/entities';
 import { VIET_NAM_SU_LUOC_MANIFEST } from '@/data/works/viet-nam-su-luoc/manifest';
 import { FULL_SCENES } from '@/data/works/viet-nam-su-luoc/scenes-full';
-import type { EraId, HistoricalEntity } from '@/data/works/viet-nam-su-luoc/types';
+import type { EraId, EraOverview, HistoricalEntity } from '@/data/works/viet-nam-su-luoc/types';
 import { useActiveScene } from '@/hooks/useActiveScene';
-import { useSceneStepper } from '@/hooks/useSceneStepper';
+import { type EraTransitionEvent, useSceneStepper } from '@/hooks/useSceneStepper';
 import { AdaptiveAudioEngine, type AudioEngineStatus } from '@/lib/audio/AdaptiveAudioEngine';
 
 export function ChronicleExperience() {
@@ -45,6 +46,52 @@ export function ChronicleExperience() {
   const [tocOpen, setTocOpen] = useState(false);
   const [bibOpen, setBibOpen] = useState(false);
   const [mobileTabByScene, setMobileTabByScene] = useState<Record<string, 'story' | 'visual'>>({});
+  const [eraFlip, setEraFlip] = useState<{
+    era: EraOverview;
+    direction: 'forward' | 'backward';
+    token: number;
+  } | null>(null);
+  const eraFlipTokenRef = useRef(0);
+  const eraFlipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (eraFlipTimerRef.current) {
+        clearTimeout(eraFlipTimerRef.current);
+        eraFlipTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleEraTransition = useCallback((ev: EraTransitionEvent) => {
+    audioEngineRef.current?.playPageTurn(ev.direction);
+
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const targetEra = VIET_NAM_SU_LUOC_MANIFEST.eras.find((e) => e.id === ev.toEraId);
+    if (!targetEra) return;
+
+    if (eraFlipTimerRef.current) {
+      clearTimeout(eraFlipTimerRef.current);
+      eraFlipTimerRef.current = null;
+    }
+
+    const token = ++eraFlipTokenRef.current;
+    setEraFlip({ era: targetEra, direction: ev.direction, token });
+
+    const durationMs =
+      typeof window !== 'undefined' && window.innerWidth < 768 ? 580 : 720;
+    eraFlipTimerRef.current = setTimeout(() => {
+      eraFlipTimerRef.current = null;
+      setEraFlip((prev) => (prev?.token === token ? null : prev));
+    }, durationMs);
+  }, []);
 
   const { stepToScene, stepToEra } = useSceneStepper({
     allScenes: FULL_SCENES,
@@ -54,6 +101,7 @@ export function ChronicleExperience() {
     setActiveEraId,
     setActiveSceneId,
     suppressObserverFor,
+    onEraTransition: handleEraTransition,
     disabled: Boolean(selectedEntity) || tocOpen,
   });
 
@@ -191,6 +239,15 @@ export function ChronicleExperience() {
         onSelectScene={scrollToScene}
         onTocOpenChange={setTocOpen}
       />
+
+      {eraFlip && (
+        <EraPageFlipOverlay
+          key={eraFlip.token}
+          era={eraFlip.era}
+          direction={eraFlip.direction}
+          token={eraFlip.token}
+        />
+      )}
 
       <RightTimelineRail
         scenes={currentEraScenes}

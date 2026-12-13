@@ -7,8 +7,16 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
-### Fixed
-- Lọt chữ và bảng biểu khỏi khung hình dọc trên desktop (`[BUG-005]`).
+### Added
+- Hiệu ứng lật trang sách cổ thư 3D và tiếng lật giấy Web Audio khi chuyển Thời đại (`[FEAT-006]`).
+
+## [1.1.0] - 2026-12-13
+
+### Added
+- Hiệu ứng lật trang sách cổ thư 3D thuần GPU (`60fps`, `~680ms` trên Desktop / `~540ms` trên Mobile) khi chuyển giữa 5 Thời đại (`EraPageFlipOverlay`, [FEAT-006]):
+  - Tự phân biệt chiều tiến (`forward`, gập quanh gáy trái) và chiều lùi (`backward`, gập quanh gáy phải) cho mọi thao tác đổi Thời đại qua `useSceneStepper` (`onEraTransition`).
+  - Hiển thị tờ giấy dó mang số La Mã, tên Thời đại đích, niên đại, phạm vi chương và dấu triện son đỏ `Sử Lược`; thích ứng cả hai chế độ Sáng/Tối và tự tắt khi bật `prefers-reduced-motion: reduce`.
+  - Hỗ trợ ngắt mượt khi bấm liên tiếp và tổng hợp tiếng sột soạt lật giấy dịu nhẹ qua Web Audio (`AdaptiveAudioEngine.playPageTurn`) khi người dùng đang bật nhạc nền.
 
 ## [1.0.1] - 2026-12-13
 

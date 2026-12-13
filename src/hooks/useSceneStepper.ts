@@ -7,6 +7,15 @@ import { LAST_SCENE_STORAGE_KEY } from '@/hooks/useActiveScene';
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
+const ERA_ORDER: EraId[] = ['era-1', 'era-2', 'era-3', 'era-4', 'era-5'];
+
+export interface EraTransitionEvent {
+  fromEraId: EraId;
+  toEraId: EraId;
+  direction: 'forward' | 'backward';
+  targetSceneId: string;
+}
+
 interface UseSceneStepperOptions {
   allScenes: StoryScene[];
   currentEraScenes: StoryScene[];
@@ -15,6 +24,7 @@ interface UseSceneStepperOptions {
   setActiveEraId: (eraId: EraId) => void;
   setActiveSceneId: (id: string) => void;
   suppressObserverFor: (ms: number) => void;
+  onEraTransition?: (event: EraTransitionEvent) => void;
   disabled?: boolean;
 }
 
@@ -26,6 +36,7 @@ export function useSceneStepper({
   setActiveEraId,
   setActiveSceneId,
   suppressObserverFor,
+  onEraTransition,
   disabled = false,
 }: UseSceneStepperOptions) {
   const lockUntilRef = useRef<number>(0);
@@ -33,7 +44,12 @@ export function useSceneStepper({
   const activeIdRef = useRef<string>(activeSceneId);
   const activeEraIdRef = useRef<EraId>(activeEraId);
   const currentEraScenesRef = useRef<StoryScene[]>(currentEraScenes);
+  const onEraTransitionRef = useRef(onEraTransition);
   const pendingScrollRef = useRef<{ sceneId: string; instant: boolean } | null>(null);
+
+  useEffect(() => {
+    onEraTransitionRef.current = onEraTransition;
+  }, [onEraTransition]);
 
   useEffect(() => {
     activeIdRef.current = activeSceneId;
@@ -129,9 +145,20 @@ export function useSceneStepper({
         return;
       }
 
+      const fromEraId = activeEraIdRef.current;
+      const fromIdx = ERA_ORDER.indexOf(fromEraId);
+      const toIdx = ERA_ORDER.indexOf(targetScene.eraId);
+      const direction: 'forward' | 'backward' = toIdx >= fromIdx ? 'forward' : 'backward';
+
       suppressObserverFor(700);
       pendingScrollRef.current = { sceneId, instant: true };
       activeEraIdRef.current = targetScene.eraId;
+      onEraTransitionRef.current?.({
+        fromEraId,
+        toEraId: targetScene.eraId,
+        direction,
+        targetSceneId: sceneId,
+      });
       setActiveEraId(targetScene.eraId);
     },
     [allScenes, performDomScroll, setActiveEraId, setActiveSceneId, suppressObserverFor]
