@@ -1,28 +1,6 @@
 import type { Metadata } from 'next';
-import { Be_Vietnam_Pro, JetBrains_Mono, Newsreader } from 'next/font/google';
+import './fonts.css';
 import './globals.css';
-
-const newsreader = Newsreader({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-display-var',
-  display: 'swap',
-});
-
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans-var',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600'],
-  variable: '--font-mono-var',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Dòng Chảy Sử Việt — Triển Lãm Scrollytelling Việt Nam Sử Lược',
@@ -40,7 +18,6 @@ export default function RootLayout({
       lang="vi"
       data-theme="light"
       data-audio-mood="ambient"
-      className={`${newsreader.variable} ${beVietnamPro.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body className="antialiased selection:bg-[var(--accent-cinnabar)] selection:text-[var(--accent-cinnabar-ink)]">

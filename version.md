@@ -7,6 +7,11 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-13
+
+### Fixed
+- Sửa lỗi build GitHub Actions do next/font/google crash bằng self-hosted .woff2 (v1.3.2) (`[BUG-011]`).
+
 ## [1.3.1] - 2026-12-13
 
 ### Added
