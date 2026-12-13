@@ -7,6 +7,20 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+### Added
+- Chuẩn hóa toàn diện dự án dong-chay-su-viet theo tiêu chuẩn AG 4 lớp (R02 §5, R22, R45, R47) (`[FEAT-003]`).
+
+## [0.2.1] - 2026-12-13
+
+### Added
+- Tệp `README.md` chuẩn dự án tại thư mục gốc và `ADR-004` trong `PROJECT_CONTEXT/CONTEXT.md` ([FEAT-003]).
+- Cài đặt cặp Git Hooks `R45` (Hook Chaining Dispatcher `pre-commit` & `commit-msg`) và quy tắc loại trừ `.ag_registry_state/` chuẩn Zero-PHI trong `.gitignore` ([FEAT-003]).
+- Tích hợp hệ sinh thái AG: đăng ký thư mục vào `workspace.code-workspace`, cập nhật Shared Memory (`memory/projects/active.md`) và khởi tạo checkpoint `~/.ag-contexts/dong-chay-su-viet/context.json` ([FEAT-003]).
+
+### Changed
+- Đồng bộ mục `## 0.1` của `AGENTS.md` khớp 100% chuẩn `Rule v2:R02 §5` (`Time-Anchor: 12/12/2026`, `43` Always-On · `28` On-Demand · `15` Workflows), triệt tiêu toàn bộ 4 lỗi `ag_lint --check project-registries` và đưa `sync_system_infra_to_projects.py --check` về `PASS=26, FAIL=0` ([FEAT-003]).
+- Ánh xạ Commit SHA thật cho `FEAT-001` (`604bbab`) và `FEAT-002` (`bcc9dfd`) qua `project_registry_gate.py backfill-sha`, đồng bộ `"version": "0.2.1"` trong `package.json` và cập nhật biên lai `PROJECT_CONTEXT/scaffolding_receipt.md` (`Scaffold-Schema: v2.2`) ([FEAT-003]).
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

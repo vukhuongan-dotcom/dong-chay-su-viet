@@ -7,3 +7,10 @@ __pycache__/
 .pytest_cache/
 .env
 .env.*
+
+# AG Governance & Local Sandbox (Rule v2:R45 / R47 — Zero-PHI)
+.ag_registry_state/
+test-results/
+screenshots/*.png
+data/raw/
+02_DuLieu_Tho/

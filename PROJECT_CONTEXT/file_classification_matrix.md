@@ -1,6 +1,6 @@
 # BẢNG MA TRẬN PHÂN LOẠI TỆP TIN DỰ ÁN (FILE CLASSIFICATION MATRIX)
 **Dự án:** Dòng Chảy Sử Việt (`dong-chay-su-viet`)  
-**Phiên bản:** 1.0 (Khởi tạo Day-0)  
+**Phiên bản:** 1.1 (Chuẩn hóa AG R02/R45/R47 — 2026-12-13)  
 **Tiêu chuẩn tham khảo:** ISO 15489-1:2016 Records Management (§8.3 Business Classification System & §9.4 Classification and Indexing)  
 **Căn cứ pháp lý bảo vệ dữ liệu:** Luật Khám bệnh, chữa bệnh số 15/2023/QH15, Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15, Nghị định số 356/2025/NĐ-CP
 
@@ -26,5 +26,5 @@
 ---
 
 ## 🚫 3. QUY ĐỊNH VỀ TỆP TIN Ở THƯ MỤC GỐC (ROOT HYGIENE)
-* Thư mục gốc chỉ chứa các tệp quản trị và cấu hình chuẩn: `AGENTS.md`, `DESIGN.md`, `version.md`, `.gitignore`, `package.json`, `package-lock.json`, `next.config.mjs`, `tsconfig.json`, `postcss.config.mjs`.
+* Thư mục gốc chỉ chứa các tệp quản trị và cấu hình chuẩn: `AGENTS.md`, `README.md`, `DESIGN.md`, `version.md`, `.gitignore`, `package.json`, `package-lock.json`, `next.config.mjs`, `tsconfig.json`, `postcss.config.mjs`, `next-env.d.ts`.
 * Cấm tạo các tệp nghiệp vụ, file dữ liệu tạm thời nằm rải rác ở thư mục gốc.
