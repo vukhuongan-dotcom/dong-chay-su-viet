@@ -1,5 +1,7 @@
 'use client';
 
+import { useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 import type { EraOverview } from '@/data/works/viet-nam-su-luoc/types';
 
 export interface EraPageFlipOverlayProps {
@@ -19,6 +21,7 @@ export function EraPageFlipOverlay({
 }: EraPageFlipOverlayProps) {
   const isForward = direction === 'forward';
   const isReading = phase === 'reading';
+  const touchStartYRef = useRef<number | null>(null);
 
   return (
     <div
@@ -29,8 +32,21 @@ export function EraPageFlipOverlay({
       data-flip-token={token}
       aria-hidden={!isReading}
       onClick={isReading ? onRequestFlip : undefined}
+      onTouchStart={(e) => {
+        if (isReading && e.touches[0]) {
+          touchStartYRef.current = e.touches[0].clientY;
+        }
+      }}
+      onTouchEnd={(e) => {
+        if (!isReading || touchStartYRef.current === null || !e.changedTouches[0]) return;
+        const dy = touchStartYRef.current - e.changedTouches[0].clientY;
+        touchStartYRef.current = null;
+        if (dy >= 36) {
+          onRequestFlip();
+        }
+      }}
       className={`era-flip-stage fixed inset-x-0 top-[104px] bottom-0 z-[35] flex items-center justify-center overflow-hidden p-4 sm:p-8 md:top-[120px] ${
-        isReading ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
+        isReading ? 'pointer-events-auto cursor-pointer touch-none' : 'pointer-events-none'
       }`}
     >
       <div className="era-flip-backdrop absolute inset-0" />
@@ -89,25 +105,27 @@ export function EraPageFlipOverlay({
                   {era.summary}
                 </p>
 
-                <div className="mt-4 flex items-center gap-3 sm:mt-5">
+                <div className="mt-3 flex items-center gap-3 sm:mt-4">
                   <span className="inline-block rounded-[3px] border border-[var(--accent-cinnabar)] px-2.5 py-1 font-[family-name:var(--font-display)] text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-cinnabar)]">
                     Sử Lược
                   </span>
                 </div>
 
-                <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.16em] text-[var(--ink-secondary)] sm:mt-4">
-                  {isForward ? 'Tiến tới chương sau' : 'Trở lại chương trước'}
-                </p>
-
-                <div className="mt-3 flex w-full max-w-[260px] flex-col items-center gap-1.5 sm:mt-4">
-                  <div
-                    data-testid="era-flip-progress"
-                    className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
+                <div className="mt-4 flex flex-col items-center gap-2 sm:mt-5">
+                  <button
+                    type="button"
+                    data-testid="era-flip-continue-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRequestFlip();
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-[var(--accent-cinnabar)] bg-[var(--bg-elevated)] px-5 py-2 text-sm font-medium text-[var(--accent-cinnabar)] transition-colors hover:bg-[var(--accent-cinnabar)] hover:text-[var(--accent-cinnabar-ink)]"
                   >
-                    <div className="era-flip-progress-bar h-full w-full bg-[var(--accent-cinnabar)]" />
-                  </div>
-                  <p className="text-[11px] font-medium text-[var(--ink-secondary)]">
-                    Nhấn hoặc cuộn để lật trang ngay
+                    <span>{isForward ? 'Mở chương mới' : 'Mở chương trước'}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  </button>
+                  <p className="text-xs text-[var(--ink-secondary)]">
+                    Nhấn hoặc cuộn xuống để lật trang
                   </p>
                 </div>
               </div>

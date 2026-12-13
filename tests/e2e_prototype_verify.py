@@ -60,7 +60,7 @@ def main() -> None:
         page.wait_for_timeout(300)
         if page.locator('[data-testid="era-page-flip-overlay"]').count() == 1:
             page.locator('[data-testid="era-page-flip-overlay"]').click()
-            page.wait_for_timeout(1500)
+            page.wait_for_timeout(1200)
         assert page.get_by_test_id("right-timeline-rail").is_visible()
         assert page.get_attribute("html", "data-audio-mood") == "ambient"
 
@@ -87,6 +87,11 @@ def main() -> None:
         page.wait_for_timeout(800)
         assert page.locator('section[data-scene-id="scene-06"]').is_visible(), "Expected cross-Era retreat to scene-06"
         assert page.get_attribute("html", "data-audio-mood") == "era-1"
+
+        # Flip open the Era 1 cover before clicking next-era-cta inside scene-06
+        if page.locator('[data-testid="era-flip-continue-btn"]').count() == 1:
+            page.get_by_test_id("era-flip-continue-btn").click()
+            page.wait_for_timeout(1150)
 
         # Also verify next-era-cta button on last scene of Era 1
         next_cta = page.locator('section[data-scene-id="scene-06"]').get_by_test_id("next-era-cta")
@@ -180,7 +185,11 @@ def main() -> None:
         toc_match = page.locator('[role="dialog"] button', has_text="Diên Hồng").first
         assert toc_match.is_visible(), "Diacritic-insensitive search 'dien hong' should find scene-19"
         toc_match.click()
-        page.wait_for_timeout(750)
+        page.wait_for_timeout(350)
+        if page.locator('[data-testid="era-flip-continue-btn"]').count() == 1:
+            page.get_by_test_id("era-flip-continue-btn").click()
+            page.wait_for_timeout(1150)
+        page.wait_for_timeout(450)
         assert page.locator('section[data-scene-id="scene-19"]').is_visible()
 
         # 9. Verify Entity detail drawer open & close
@@ -259,12 +268,12 @@ def main() -> None:
         assert scene12_metrics["visualBottom"] is not None and scene12_metrics["visualBottom"] <= 902, f"scene-12 visual card clips bottom: {scene12_metrics}"
         assert scene12_metrics["dynScrollH"] > scene12_metrics["dynClientH"], f"scene-12 dynasty list should support inner scroll: {scene12_metrics}"
 
-        # 11c. Verify 2-phase 4500ms 3D book page-flip (3200ms reading + 1300ms flipping) & early skip (FEAT-013)
+        # 11c. Verify manual non-auto-rotating 3D book page-flip (1000ms on click / scroll down / Space) (FEAT-014)
         page.get_by_test_id("era-tab-era-1").click()
         page.wait_for_timeout(300)
         if page.locator('[data-testid="era-page-flip-overlay"]').count() == 1:
             page.locator('[data-testid="era-page-flip-overlay"]').click()
-            page.wait_for_timeout(1500)
+            page.wait_for_timeout(1200)
 
         page.get_by_test_id("era-tab-era-2").click()
         flip_fwd = page.wait_for_selector('[data-testid="era-page-flip-overlay"]', state="attached", timeout=1000)
@@ -273,38 +282,49 @@ def main() -> None:
         assert flip_fwd.get_attribute("data-phase") == "reading", "Expected initial reading phase"
         assert page.locator('[data-testid="era-flip-face-front"]').count() == 1, "Missing front face"
         assert page.locator('[data-testid="era-flip-face-back"]').count() == 1, "Missing back face"
-        assert page.locator('[data-testid="era-flip-progress"]').count() == 1, "Missing reading progress bar"
-        page.wait_for_timeout(1800)
-        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "reading", "Should stay in reading phase at 1800ms"
-        page.wait_for_timeout(1800)
-        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "flipping", "Should enter flipping phase by 3600ms"
-        page.wait_for_timeout(1400)
-        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Auto 4500ms page-flip overlay did not unmount cleanly"
+        assert page.get_by_test_id("era-flip-continue-btn").is_visible(), "Missing continue CTA button"
+        assert page.locator('[data-testid="era-flip-progress"]').count() == 0, "Auto countdown bar should be removed"
 
-        # Click early skip on backward transition
+        # Wait 3800ms: cover MUST NOT auto-rotate
+        page.wait_for_timeout(3800)
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "reading", "Cover must stay in reading phase without auto-flip"
+
+        # Scroll up must NOT trigger flip; scroll down MUST trigger 1000ms flip
+        page.mouse.move(720, 450)
+        page.mouse.wheel(0, -120)
+        page.wait_for_timeout(200)
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "reading", "Scroll up must not flip cover"
+
+        page.mouse.wheel(0, 120)
+        page.wait_for_timeout(150)
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "flipping", "Scroll down should trigger flipping phase immediately"
+        page.wait_for_timeout(1150)
+        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Scroll-triggered 1000ms flip did not unmount cleanly"
+
+        # Click CTA button on backward transition
         page.get_by_test_id("era-tab-era-1").click()
         flip_bwd = page.wait_for_selector('[data-testid="era-page-flip-overlay"]', state="attached", timeout=1000)
         assert flip_bwd.get_attribute("data-direction") == "backward", "Expected backward direction on era-2 -> era-1"
         assert flip_bwd.get_attribute("data-to-era") == "era-1", "Expected data-to-era=era-1"
         assert flip_bwd.get_attribute("data-phase") == "reading"
-        page.wait_for_timeout(300)
-        page.locator('[data-testid="era-page-flip-overlay"]').click()
+        page.wait_for_timeout(250)
+        page.get_by_test_id("era-flip-continue-btn").click()
         page.wait_for_timeout(150)
-        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "flipping", "Click should trigger flipping phase immediately"
-        page.wait_for_timeout(1450)
-        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Early-clicked backward overlay did not unmount cleanly"
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "flipping", "Clicking CTA button should trigger flipping phase"
+        page.wait_for_timeout(1150)
+        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Button-clicked backward overlay did not unmount cleanly"
 
-        # Rapid interruption + Space key early skip: era-3 -> 200ms -> era-5 -> Space
+        # Rapid interruption + Space key flip: era-3 -> 200ms -> era-5 -> Space
         page.get_by_test_id("era-tab-era-3").click()
         page.wait_for_timeout(200)
         page.get_by_test_id("era-tab-era-5").click()
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(250)
         assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-to-era") == "era-5"
         assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "reading"
         page.keyboard.press("Space")
         page.wait_for_timeout(150)
         assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "flipping", "Space should trigger flipping phase immediately"
-        page.wait_for_timeout(1450)
+        page.wait_for_timeout(1150)
         assert page.get_attribute("main", "data-active-era") == "era-5", "Rapid era switch should settle on era-5"
         assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Rapid switch left a stuck flip overlay"
 

@@ -132,7 +132,7 @@ table,
 }
 
 [data-phase="flipping"] .era-flip-backdrop {
-  animation: era-backdrop-exit 1300ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
+  animation: era-backdrop-exit 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
 [data-phase="reading"] .era-flip-card-wrap {
@@ -140,7 +140,7 @@ table,
 }
 
 [data-phase="flipping"] .era-flip-card-wrap {
-  animation: era-card-exit 1300ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
+  animation: era-card-exit 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
 [data-phase="reading"] .era-flip-sheet {
@@ -148,11 +148,11 @@ table,
 }
 
 [data-phase="flipping"] .era-flip-sheet-forward {
-  animation: era-page-flip-forward 1300ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
+  animation: era-page-flip-forward 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
 [data-phase="flipping"] .era-flip-sheet-backward {
-  animation: era-page-flip-backward 1300ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
+  animation: era-page-flip-backward 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
 .era-flip-face {
@@ -210,7 +210,7 @@ table,
 }
 
 [data-phase="flipping"] .era-flip-sheen-forward {
-  animation: era-page-sheen-forward 1300ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
+  animation: era-page-sheen-forward 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
 .era-flip-sheen-backward {
@@ -224,7 +224,7 @@ table,
 }
 
 [data-phase="flipping"] .era-flip-sheen-backward {
-  animation: era-page-sheen-backward 1300ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
+  animation: era-page-sheen-backward 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
 .era-flip-spine-shade {
@@ -245,7 +245,7 @@ table,
 }
 
 [data-phase="flipping"] .era-flip-spine-shade-forward {
-  animation: era-page-shade-forward 1300ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
+  animation: era-page-shade-forward 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
 .era-flip-spine-shade-backward {
@@ -258,31 +258,7 @@ table,
 }
 
 [data-phase="flipping"] .era-flip-spine-shade-backward {
-  animation: era-page-shade-backward 1300ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
-}
-
-.era-flip-progress-bar {
-  transform-origin: left center;
-  will-change: transform, opacity;
-}
-
-[data-phase="reading"] .era-flip-progress-bar {
-  animation: era-progress-fill 3200ms linear forwards;
-}
-
-[data-phase="flipping"] .era-flip-progress-bar {
-  transform: scaleX(1);
-  opacity: 0;
-  transition: opacity 180ms ease-out;
-}
-
-@keyframes era-progress-fill {
-  0% {
-    transform: scaleX(0);
-  }
-  100% {
-    transform: scaleX(1);
-  }
+  animation: era-page-shade-backward 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
 @keyframes era-card-enter {

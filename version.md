@@ -7,6 +7,13 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-13
+
+### Changed
+- Tắt tự xoay bìa chuyển Thời đại, chờ click nút Mở chương mới hoặc cuộn xuống mới xoay 3D 1.000ms (v1.4.1) (`[FEAT-014]`).
+  - Bỏ thanh tiến độ đếm ngược `era-flip-progress`, thay bằng nút CTA viền son đỏ + dòng gợi ý *"Nhấn hoặc cuộn xuống để lật trang"*.
+  - Rút gọn pha xoay 3D 2 mặt đồng bộ tiếng lật giấy xuống **`1.000ms`** cho phản hồi sắc nét, bỏ qua cuộn lên (`deltaY < 0`).
+
 ## [1.4.0] - 2026-12-13
 
 ### Changed

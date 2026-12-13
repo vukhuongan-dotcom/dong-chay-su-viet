@@ -55,14 +55,9 @@ export function ChronicleExperience() {
   const eraFlipRef = useRef(eraFlip);
   eraFlipRef.current = eraFlip;
   const eraFlipTokenRef = useRef(0);
-  const eraFlipReadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const eraFlipUnmountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearEraFlipTimers = useCallback(() => {
-    if (eraFlipReadTimerRef.current) {
-      clearTimeout(eraFlipReadTimerRef.current);
-      eraFlipReadTimerRef.current = null;
-    }
     if (eraFlipUnmountTimerRef.current) {
       clearTimeout(eraFlipUnmountTimerRef.current);
       eraFlipUnmountTimerRef.current = null;
@@ -97,7 +92,7 @@ export function ChronicleExperience() {
       eraFlipUnmountTimerRef.current = setTimeout(() => {
         eraFlipUnmountTimerRef.current = null;
         setEraFlip((prev) => (prev?.token === token ? null : prev));
-      }, 1360);
+      }, 1060);
     },
     [clearEraFlipTimers]
   );
@@ -126,13 +121,8 @@ export function ChronicleExperience() {
         phase: 'reading',
         openedAt: Date.now(),
       });
-
-      eraFlipReadTimerRef.current = setTimeout(() => {
-        eraFlipReadTimerRef.current = null;
-        startFlipPhase(token);
-      }, 3200);
     },
-    [clearEraFlipTimers, startFlipPhase]
+    [clearEraFlipTimers]
   );
 
   useEffect(() => {
@@ -144,13 +134,13 @@ export function ChronicleExperience() {
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey) return;
       e.preventDefault();
-      if (Math.abs(e.deltaY) >= 12 && Date.now() - openedAt >= 650) {
+      if (e.deltaY >= 12 && Date.now() - openedAt >= 650) {
         startFlipPhase(token);
       }
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if ([' ', 'Enter', 'Escape', 'ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) {
+      if ([' ', 'Enter', 'ArrowDown', 'PageDown', 'Escape'].includes(e.key)) {
         e.preventDefault();
         if (Date.now() - openedAt >= 200) {
           startFlipPhase(token);
