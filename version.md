@@ -7,8 +7,16 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
-### Added
-- 1.0.0 (`[FEAT-004]`).
+### Fixed
+- Lọt chữ và bảng biểu khỏi khung hình dọc trên desktop (`[BUG-005]`).
+
+## [1.0.1] - 2026-12-13
+
+### Fixed
+- Khắc phục triệt để lỗi lọt chữ và bảng biểu khỏi khung nhìn dọc trên desktop (`1440×900` & `1280×720`) xuyên suốt `56` cảnh ([BUG-005]):
+  - Chuẩn hóa chiều cao `.scene-stage` (`calc(100dvh - 120px)`) và khoảng đệm dọc `ChronicleExperience` (`md:py-3.5`), bổ sung vùng cuộn nội bộ giới hạn chiều cao `md:max-h-[calc(100dvh-152px)]` cho `reading-panel` và Epilogue.
+  - Bổ sung hộp cuộn nội bộ (`data-allow-inner-scroll="true"`, `md:max-h-[235px]..[285px]`) cho danh sách 17 triều đại trong `DynastyTimelineChart` và thu gọn kích thước tối đa biểu đồ `BattleTacticalStage` / bản đồ `TerritoryEvolutionMap` trên desktop mà vẫn giữ chạm `>= 44px` trên Mobile.
+  - Nâng cấp `useSceneStepper` (`isInnerScrollTarget`) chỉ giữ cuộn nội bộ khi phần tử thực sự tràn và chưa chạm biên cuộn trên/dưới, không chặn chuyển cảnh ở các hộp vừa khít màn hình.
 
 ## [1.0.0] - 2026-12-13
 

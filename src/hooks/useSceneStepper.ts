@@ -162,11 +162,19 @@ export function useSceneStepper({
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const isInnerScrollTarget = (target: EventTarget | null): boolean => {
+    const isInnerScrollTarget = (target: EventTarget | null, deltaY?: number): boolean => {
       if (!(target instanceof Element)) return false;
-      if (target.closest('[data-allow-inner-scroll="true"]')) return true;
       const tag = target.tagName;
-      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      const scroller = target.closest('[data-allow-inner-scroll="true"]');
+      if (!scroller) return false;
+      const hasOverflow = scroller.scrollHeight > scroller.clientHeight + 2;
+      if (!hasOverflow) return false;
+      if (deltaY === undefined || deltaY === 0) return true;
+      if (deltaY > 0) {
+        return scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2;
+      }
+      return scroller.scrollTop > 2;
     };
 
     const stepByDelta = (dir: 1 | -1) => {
@@ -180,7 +188,7 @@ export function useSceneStepper({
 
     const onWheel = (e: WheelEvent) => {
       if (window.innerWidth < 768 || disabled) return;
-      if (isInnerScrollTarget(e.target)) return;
+      if (isInnerScrollTarget(e.target, e.deltaY)) return;
       if (e.ctrlKey || e.metaKey) return;
 
       e.preventDefault();

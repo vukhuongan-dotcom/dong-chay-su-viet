@@ -425,8 +425,8 @@ export function TerritoryEvolutionMap({ activeStage }: TerritoryEvolutionMapProp
     stage.markers.find((m) => m.id === activeMarkerId) ?? stage.markers[0];
 
   return (
-    <div className="flex flex-col gap-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
+    <div className="flex flex-col gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 sm:p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
         <div className="flex items-center gap-2">
           <Compass className="h-4 w-4 shrink-0 text-[var(--accent-cinnabar)]" strokeWidth={1.5} />
           <span className="text-sm font-semibold text-[var(--ink-primary)]">
@@ -453,7 +453,7 @@ export function TerritoryEvolutionMap({ activeStage }: TerritoryEvolutionMapProp
                 setSelectedStage(key === activeStage ? null : key);
                 setActiveMarkerId(null);
               }}
-              className={`min-h-[44px] rounded-[4px] border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`min-h-[44px] md:min-h-[32px] rounded-[4px] border px-2 py-1 text-xs font-medium transition-colors ${
                 isActive
                   ? 'border-[var(--accent-cinnabar)] bg-[var(--accent-cinnabar)] text-[var(--accent-cinnabar-ink)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent-bronze)]'
@@ -467,7 +467,7 @@ export function TerritoryEvolutionMap({ activeStage }: TerritoryEvolutionMapProp
 
       <div className="grid gap-3 md:grid-cols-12 md:items-center">
         <div className="md:col-span-7">
-          <div className="relative mx-auto aspect-[3/4] w-full max-w-[380px] overflow-hidden rounded-[4px] border border-[var(--border-subtle)] bg-[var(--map-water)]">
+          <div className="relative mx-auto aspect-[3/4] w-full max-w-[360px] md:max-w-[clamp(240px,36dvh,360px)] overflow-hidden rounded-[4px] border border-[var(--border-subtle)] bg-[var(--map-water)]">
             <img
               src="/images/maps/vietnam-relief-base.png"
               alt="Bản đồ địa hình cổ Việt Nam"

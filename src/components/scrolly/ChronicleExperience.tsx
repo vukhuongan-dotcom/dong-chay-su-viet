@@ -218,7 +218,7 @@ export function ChronicleExperience() {
               data-scene-id={scene.id}
               data-era-id={scene.eraId}
               data-audio-mood={scene.audioMood}
-              className="scene-stage relative flex min-h-0 w-full items-center border-b border-[var(--border-subtle)] py-1.5 md:min-h-[100dvh] md:py-14"
+              className="scene-stage relative flex min-h-0 w-full items-center border-b border-[var(--border-subtle)] py-1.5 md:min-h-[calc(100dvh-120px)] md:py-2"
             >
               {scene.artworkSrc && (
                 <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -316,7 +316,10 @@ export function ChronicleExperience() {
                     </div>
                   </div>
                 ) : isEpilogue ? (
-                  <div className="reading-panel rounded-[8px] p-2.5 sm:p-8">
+                  <div
+                    data-allow-inner-scroll="true"
+                    className="reading-panel rounded-[8px] p-2.5 sm:p-6 md:max-h-[calc(100dvh-152px)] md:overflow-y-auto"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[var(--border-subtle)] pb-2 md:gap-2 md:pb-4">
                       <div>
                         <span className="tabular-nums text-[11px] font-medium text-[var(--accent-bronze)] md:text-xs">
@@ -472,7 +475,8 @@ export function ChronicleExperience() {
                     </div>
 
                     <div
-                      className={`reading-panel rounded-[8px] p-2.5 sm:p-6 ${
+                      data-allow-inner-scroll="true"
+                      className={`reading-panel rounded-[8px] p-2.5 sm:p-5 md:max-h-[calc(100dvh-152px)] md:overflow-y-auto ${
                         scene.visualMode === 'artwork' ? 'lg:col-span-7' : 'lg:col-span-5'
                       } ${getMobileTab(scene.id) === 'story' ? 'block' : 'hidden md:block'}`}
                     >
@@ -493,11 +497,11 @@ export function ChronicleExperience() {
                         {scene.subtitle}
                       </p>
 
-                      <p className="mt-1.5 text-[12.5px] leading-[1.35] text-[var(--ink-primary)] md:mt-4 md:text-base md:leading-relaxed">
+                      <p className="mt-1.5 text-[12.5px] leading-[1.35] text-[var(--ink-primary)] md:mt-3 md:text-base md:leading-relaxed">
                         {scene.narrative}
                       </p>
 
-                      <blockquote className="mt-1.5 rounded-[4px] border-l-2 border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-[family-name:var(--font-display)] text-xs italic leading-[1.35] text-[var(--ink-primary)] md:mt-4 md:px-4 md:py-3 md:text-sm md:leading-relaxed">
+                      <blockquote className="mt-1.5 rounded-[4px] border-l-2 border-[var(--accent-cinnabar)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-[family-name:var(--font-display)] text-xs italic leading-[1.35] text-[var(--ink-primary)] md:mt-3 md:px-4 md:py-2.5 md:text-sm md:leading-relaxed">
                         “{scene.citation.verbatimQuote}”
                         <footer className="mt-0.5 not-italic font-[family-name:var(--font-sans)] text-[11px] text-[var(--ink-secondary)] md:mt-1.5 md:text-xs">
                           — {scene.citation.part} · {scene.citation.chapter} ({scene.citation.pageLabel})
@@ -568,12 +572,12 @@ export function ChronicleExperience() {
                 )}
 
                 {isLastInEra && nextEraObj && (
-                  <div className="mt-1.5 flex justify-end md:mt-6">
+                  <div className="mt-1.5 flex justify-end md:mt-2.5">
                     <button
                       type="button"
                       onClick={() => stepToEra(nextEraObj.id)}
                       data-testid="next-era-cta"
-                      className="reading-panel inline-flex min-h-[44px] items-center gap-2 rounded-[4px] px-4 py-2 text-xs font-semibold text-[var(--accent-cinnabar)] transition-colors hover:border-[var(--accent-cinnabar)] sm:text-sm"
+                      className="reading-panel inline-flex min-h-[44px] md:min-h-[38px] items-center gap-2 rounded-[4px] px-4 py-2 text-xs font-semibold text-[var(--accent-cinnabar)] transition-colors hover:border-[var(--accent-cinnabar)] sm:text-sm"
                     >
                       <span>
                         Tiếp theo: Thời đại {nextEraObj.orderRoman} — {nextEraObj.title}

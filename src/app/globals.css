@@ -85,8 +85,8 @@ table,
 
 @media (min-width: 768px) {
   .scene-stage {
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-height: calc(100vh - 120px);
+    min-height: calc(100dvh - 120px);
   }
 }
 

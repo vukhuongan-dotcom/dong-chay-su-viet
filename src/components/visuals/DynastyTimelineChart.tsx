@@ -56,8 +56,8 @@ export function DynastyTimelineChart() {
   const totalSpan = Math.max(1, maxYear - minYear);
 
   return (
-    <div className="flex flex-col gap-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+    <div className="flex flex-col gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
         <div className="flex items-center gap-2">
           <BarChart3 className="h-4 w-4 shrink-0 text-[var(--accent-cinnabar)]" strokeWidth={1.5} />
           <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
@@ -89,7 +89,7 @@ export function DynastyTimelineChart() {
                   setSelectedId(nextList[0].id);
                 }
               }}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[44px] md:min-h-[32px] items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-colors ${
                 isActive
                   ? 'border-[var(--accent-cinnabar)] bg-[var(--accent-cinnabar)] text-[var(--accent-cinnabar-ink)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent-bronze)]'
@@ -110,7 +110,10 @@ export function DynastyTimelineChart() {
         })}
       </div>
 
-      <div className="space-y-1.5">
+      <div
+        data-allow-inner-scroll="true"
+        className="space-y-1 md:max-h-[clamp(155px,calc(100dvh-565px),275px)] md:overflow-y-auto md:pr-1"
+      >
         {records.map((dyn) => {
           const duration = Math.max(1, dyn.endYear - dyn.startYear);
           const leftPct = Math.max(0, Math.min(97.5, ((dyn.startYear - minYear) / totalSpan) * 100));
@@ -120,7 +123,7 @@ export function DynastyTimelineChart() {
             <div
               key={dyn.id}
               onClick={() => setSelectedId(dyn.id)}
-              className={`grid cursor-pointer grid-cols-12 items-center gap-2 rounded-[4px] border bg-[var(--bg-elevated)] px-2 py-1 transition-colors ${
+              className={`grid cursor-pointer grid-cols-12 items-center gap-2 rounded-[4px] border bg-[var(--bg-elevated)] px-2 py-0.5 transition-colors ${
                 isSelected
                   ? 'border-[var(--accent-cinnabar)]'
                   : 'border-[var(--border-subtle)] hover:border-[var(--accent-bronze)]'
@@ -133,7 +136,7 @@ export function DynastyTimelineChart() {
                   setSelectedId(dyn.id);
                 }}
                 data-testid={`dynasty-bar-${dyn.id}`}
-                className="col-span-7 flex min-h-[44px] min-w-0 items-center justify-between gap-2 rounded-[4px] bg-[var(--bg-elevated)] px-1.5 text-left sm:col-span-6"
+                className="col-span-7 flex min-h-[44px] md:min-h-[32px] min-w-0 items-center justify-between gap-2 rounded-[4px] bg-[var(--bg-elevated)] px-1.5 text-left sm:col-span-6"
               >
                 <span className="truncate text-xs font-medium text-[var(--ink-primary)]">
                   {dyn.name}
@@ -160,29 +163,29 @@ export function DynastyTimelineChart() {
       </div>
 
       {selected && (
-        <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
+        <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 sm:p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-[family-name:var(--font-display)] text-base font-semibold text-[var(--ink-primary)]">
+            <span className="font-[family-name:var(--font-display)] text-sm font-semibold text-[var(--ink-primary)] sm:text-base">
               {selected.name} ({formatYear(selected.startYear)}–{formatYear(selected.endYear)})
             </span>
             <span className="tabular-nums text-xs font-medium text-[var(--accent-bronze)]">
               {GROUP_LABEL_MAP[selected.periodGroup]} · Nguyên tác tr. {selected.sourcePage}
             </span>
           </div>
-          <div className="mt-2 overflow-x-auto">
+          <div className="mt-1.5 overflow-x-auto">
             <table className="w-full text-left text-xs tabular-nums">
               <thead>
                 <tr className="border-b border-[var(--border-subtle)] text-[var(--ink-secondary)]">
-                  <th className="py-1.5 pr-3 font-medium">Quốc hiệu</th>
-                  <th className="py-1.5 pr-3 font-medium">Kinh đô</th>
-                  <th className="py-1.5 font-medium">Thời gian</th>
+                  <th className="py-1 pr-3 font-medium">Quốc hiệu</th>
+                  <th className="py-1 pr-3 font-medium">Kinh đô</th>
+                  <th className="py-1 font-medium">Thời gian</th>
                 </tr>
               </thead>
               <tbody>
                 <tr className="text-[var(--ink-primary)]">
-                  <td className="py-1.5 pr-3 font-medium">{selected.nationalTitle}</td>
-                  <td className="py-1.5 pr-3">{selected.capital}</td>
-                  <td className="py-1.5">
+                  <td className="py-1 pr-3 font-medium">{selected.nationalTitle}</td>
+                  <td className="py-1 pr-3">{selected.capital}</td>
+                  <td className="py-1">
                     {formatYear(selected.startYear)} – {formatYear(selected.endYear)} (
                     {Math.max(1, selected.endYear - selected.startYear)} năm)
                   </td>
@@ -190,7 +193,7 @@ export function DynastyTimelineChart() {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
             {selected.keyHighlight}
           </p>
         </div>

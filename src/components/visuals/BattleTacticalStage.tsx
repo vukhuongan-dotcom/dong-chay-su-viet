@@ -351,8 +351,8 @@ export function BattleTacticalStage({ battleId }: BattleTacticalStageProps) {
   const statusLabel = getStatusLabel(battleId, phaseSel, activePhase.tideState);
 
   return (
-    <div className="flex flex-col gap-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
+    <div className="flex flex-col gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 sm:p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
         <div className="flex items-center gap-2">
           <Swords className="h-4 w-4 shrink-0 text-[var(--accent-cinnabar)]" strokeWidth={1.5} />
           <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
@@ -375,7 +375,7 @@ export function BattleTacticalStage({ battleId }: BattleTacticalStageProps) {
           aria-selected={phaseSel === 'all'}
           onClick={() => setPhaseSel('all')}
           data-testid={`battle-phase-${battle.id}-all`}
-          className={`min-h-[44px] rounded-[4px] border px-2.5 py-1.5 text-center text-xs font-medium transition-colors ${
+          className={`min-h-[44px] md:min-h-[34px] rounded-[4px] border px-2 py-1 text-center text-xs font-medium transition-colors ${
             phaseSel === 'all'
               ? 'border-[var(--accent-cinnabar)] bg-[var(--accent-cinnabar)] text-[var(--accent-cinnabar-ink)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent-bronze)]'
@@ -395,7 +395,7 @@ export function BattleTacticalStage({ battleId }: BattleTacticalStageProps) {
               aria-selected={active}
               onClick={() => setPhaseSel(step)}
               data-testid={`battle-phase-${battle.id}-${phase.step}`}
-              className={`min-h-[44px] rounded-[4px] border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+              className={`min-h-[44px] md:min-h-[34px] rounded-[4px] border px-2 py-1 text-left text-xs font-medium transition-colors ${
                 active
                   ? 'border-[var(--accent-cinnabar)] bg-[var(--accent-cinnabar)] text-[var(--accent-cinnabar-ink)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent-bronze)]'
@@ -408,10 +408,10 @@ export function BattleTacticalStage({ battleId }: BattleTacticalStageProps) {
         })}
       </div>
 
-      <div className="overflow-x-auto rounded-[4px] border border-[var(--border-subtle)] bg-[var(--map-water)]">
+      <div className="flex justify-center overflow-x-auto rounded-[4px] border border-[var(--border-subtle)] bg-[var(--map-water)]">
         <svg
           viewBox="0 0 680 460"
-          className="h-auto w-full min-w-[330px]"
+          className="h-auto w-full min-w-[330px] md:max-h-[clamp(210px,calc(100dvh-460px),395px)]"
           role="img"
           aria-label={`Lược đồ quân sự ${battle.name} theo phong cách bản đồ giáo khoa Hình 2`}
         >
@@ -955,7 +955,7 @@ export function BattleTacticalStage({ battleId }: BattleTacticalStageProps) {
         </svg>
       </div>
 
-      <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
+      <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 sm:p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-cinnabar)]">
             <Waves className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
@@ -965,13 +965,13 @@ export function BattleTacticalStage({ battleId }: BattleTacticalStageProps) {
             <span className="font-medium text-[var(--ink-primary)]">Chỉ huy:</span> {battle.commander}
           </span>
         </div>
-        <h4 className="mt-1.5 text-sm font-semibold text-[var(--ink-primary)]">
+        <h4 className="mt-1 text-sm font-semibold text-[var(--ink-primary)]">
           {phaseSel === 'all' ? `${battle.name} — Thế trận tổng thể` : activePhase.title}
         </h4>
         <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
           {activePhase.summary}
         </p>
-        <div className="mt-2 border-t border-[var(--border-subtle)] pt-2 text-xs font-medium text-[var(--accent-bronze)]">
+        <div className="mt-1.5 border-t border-[var(--border-subtle)] pt-1.5 text-xs font-medium text-[var(--accent-bronze)]">
           Mấu chốt chiến thuật: {activePhase.tacticalNote}
         </div>
       </div>

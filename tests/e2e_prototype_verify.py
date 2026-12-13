@@ -207,6 +207,51 @@ def main() -> None:
         page.wait_for_timeout(200)
         assert page.get_attribute("html", "data-theme") == "light"
 
+        # 11b. Verify all 56 scenes fit desktop 1440x900 viewport below 120px header (BUG-005)
+        checked_scenes = set()
+        for era_id in ("era-1", "era-2", "era-3", "era-4", "era-5"):
+            page.get_by_test_id(f"era-tab-{era_id}").click()
+            page.wait_for_timeout(250)
+            overflows = page.evaluate(
+                """() => {
+                    const out = [];
+                    document.querySelectorAll('section[data-scene-id]').forEach((sec) => {
+                        const content = sec.querySelector('.relative.z-10');
+                        if (!content) return;
+                        const rect = content.getBoundingClientRect();
+                        out.push({ id: sec.getAttribute('data-scene-id'), h: Math.round(rect.height) });
+                    });
+                    return out;
+                }"""
+            )
+            for item in overflows:
+                checked_scenes.add(item["id"])
+                assert item["h"] <= 780, f"{item['id']} content height {item['h']}px exceeds 780px desktop stage budget"
+        assert len(checked_scenes) == 56, f"Expected 56 checked scenes, got {len(checked_scenes)}"
+
+        page.get_by_test_id("era-tab-era-2").click()
+        page.wait_for_timeout(300)
+        page.get_by_test_id("timeline-dot-scene-12").click()
+        page.wait_for_timeout(750)
+        scene12_metrics = page.evaluate(
+            """() => {
+                const sec = document.querySelector('section[data-scene-id="scene-12"]');
+                const rp = sec?.querySelector('.reading-panel');
+                const scroller = sec?.querySelector('[data-allow-inner-scroll="true"] .space-y-1, [data-allow-inner-scroll="true"]');
+                const dynList = Array.from(sec?.querySelectorAll('[data-allow-inner-scroll="true"]') || []).pop();
+                const visualCol = dynList?.parentElement;
+                return {
+                    rpBottom: rp ? Math.round(rp.getBoundingClientRect().bottom) : null,
+                    visualBottom: visualCol ? Math.round(visualCol.getBoundingClientRect().bottom) : null,
+                    dynScrollH: dynList ? dynList.scrollHeight : 0,
+                    dynClientH: dynList ? dynList.clientHeight : 0,
+                };
+            }"""
+        )
+        assert scene12_metrics["rpBottom"] is not None and scene12_metrics["rpBottom"] <= 902, f"scene-12 reading-panel clips bottom: {scene12_metrics}"
+        assert scene12_metrics["visualBottom"] is not None and scene12_metrics["visualBottom"] <= 902, f"scene-12 visual card clips bottom: {scene12_metrics}"
+        assert scene12_metrics["dynScrollH"] > scene12_metrics["dynClientH"], f"scene-12 dynasty list should support inner scroll: {scene12_metrics}"
+
         context.close()
 
         # 12. Mobile 390x844 DPR=2 Skia ceiling check on longest Era (Era V: 17 scenes)
