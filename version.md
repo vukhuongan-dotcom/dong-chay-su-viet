@@ -7,6 +7,13 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-13
+
+### Changed
+- Nâng cấp hiệu ứng lật trang 2 pha đọc chậm 4.500ms và lật sớm tương tác (v1.4.0) (`[FEAT-013]`).
+  - Bổ sung vạch tiến độ đọc mảnh `2px` thuần GPU (`scaleX`) và dòng gợi ý *"Nhấn hoặc cuộn để lật trang ngay"* cho phép bấm chuột/chạm, lăn chuột (sau `650ms` khóa quán tính trackpad) hoặc nhấn `Space`/`Enter`/`ArrowDown` để vào pha lật 3D ngay.
+  - Nâng `RightTimelineRail` lên `z-[36]` để vẫn nhảy thẳng tới bất kỳ cảnh nào bất cứ lúc nào và tạm khóa `useSceneStepper` trong khi bìa đang hiển thị.
+
 ## [1.3.3] - 2026-12-13
 
 ### Changed

@@ -49,47 +49,123 @@ export function ChronicleExperience() {
     era: EraOverview;
     direction: 'forward' | 'backward';
     token: number;
+    phase: 'reading' | 'flipping';
+    openedAt: number;
   } | null>(null);
+  const eraFlipRef = useRef(eraFlip);
+  eraFlipRef.current = eraFlip;
   const eraFlipTokenRef = useRef(0);
-  const eraFlipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const eraFlipReadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const eraFlipUnmountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearEraFlipTimers = useCallback(() => {
+    if (eraFlipReadTimerRef.current) {
+      clearTimeout(eraFlipReadTimerRef.current);
+      eraFlipReadTimerRef.current = null;
+    }
+    if (eraFlipUnmountTimerRef.current) {
+      clearTimeout(eraFlipUnmountTimerRef.current);
+      eraFlipUnmountTimerRef.current = null;
+    }
+  }, []);
+
+  const clearEraFlip = useCallback(() => {
+    clearEraFlipTimers();
+    eraFlipTokenRef.current += 1;
+    setEraFlip(null);
+  }, [clearEraFlipTimers]);
 
   useEffect(() => {
-    return () => {
-      if (eraFlipTimerRef.current) {
-        clearTimeout(eraFlipTimerRef.current);
-        eraFlipTimerRef.current = null;
+    return () => clearEraFlipTimers();
+  }, [clearEraFlipTimers]);
+
+  const startFlipPhase = useCallback(
+    (token: number) => {
+      const current = eraFlipRef.current;
+      if (!current || current.token !== token || current.phase !== 'reading') {
+        return;
+      }
+
+      clearEraFlipTimers();
+      audioEngineRef.current?.playPageTurn(current.direction);
+      setEraFlip((prev) =>
+        prev && prev.token === token && prev.phase === 'reading'
+          ? { ...prev, phase: 'flipping' }
+          : prev
+      );
+
+      eraFlipUnmountTimerRef.current = setTimeout(() => {
+        eraFlipUnmountTimerRef.current = null;
+        setEraFlip((prev) => (prev?.token === token ? null : prev));
+      }, 1360);
+    },
+    [clearEraFlipTimers]
+  );
+
+  const handleEraTransition = useCallback(
+    (ev: EraTransitionEvent) => {
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        audioEngineRef.current?.playPageTurn(ev.direction);
+        return;
+      }
+
+      const targetEra = VIET_NAM_SU_LUOC_MANIFEST.eras.find((e) => e.id === ev.toEraId);
+      if (!targetEra) return;
+
+      clearEraFlipTimers();
+
+      const token = ++eraFlipTokenRef.current;
+      setEraFlip({
+        era: targetEra,
+        direction: ev.direction,
+        token,
+        phase: 'reading',
+        openedAt: Date.now(),
+      });
+
+      eraFlipReadTimerRef.current = setTimeout(() => {
+        eraFlipReadTimerRef.current = null;
+        startFlipPhase(token);
+      }, 3200);
+    },
+    [clearEraFlipTimers, startFlipPhase]
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!eraFlip || eraFlip.phase !== 'reading') return;
+
+    const { token, openedAt } = eraFlip;
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      if (Math.abs(e.deltaY) >= 12 && Date.now() - openedAt >= 650) {
+        startFlipPhase(token);
       }
     };
-  }, []);
 
-  const handleEraTransition = useCallback((ev: EraTransitionEvent) => {
-    audioEngineRef.current?.playPageTurn(ev.direction);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ([' ', 'Enter', 'Escape', 'ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) {
+        e.preventDefault();
+        if (Date.now() - openedAt >= 200) {
+          startFlipPhase(token);
+        }
+      }
+    };
 
-    if (
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onKeyDown);
 
-    const targetEra = VIET_NAM_SU_LUOC_MANIFEST.eras.find((e) => e.id === ev.toEraId);
-    if (!targetEra) return;
-
-    if (eraFlipTimerRef.current) {
-      clearTimeout(eraFlipTimerRef.current);
-      eraFlipTimerRef.current = null;
-    }
-
-    const token = ++eraFlipTokenRef.current;
-    setEraFlip({ era: targetEra, direction: ev.direction, token });
-
-    const durationMs = 2260;
-    eraFlipTimerRef.current = setTimeout(() => {
-      eraFlipTimerRef.current = null;
-      setEraFlip((prev) => (prev?.token === token ? null : prev));
-    }, durationMs);
-  }, []);
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [eraFlip, startFlipPhase]);
 
   const { stepToScene, stepToEra } = useSceneStepper({
     allScenes: FULL_SCENES,
@@ -100,7 +176,7 @@ export function ChronicleExperience() {
     setActiveSceneId,
     suppressObserverFor,
     onEraTransition: handleEraTransition,
-    disabled: Boolean(selectedEntity) || tocOpen,
+    disabled: Boolean(selectedEntity) || tocOpen || Boolean(eraFlip),
   });
 
   const sceneCounts = useMemo<Record<EraId, number>>(() => {
@@ -195,6 +271,10 @@ export function ChronicleExperience() {
   }, [activeScene.audioMood]);
 
   const scrollToScene = (sceneId: string) => {
+    const target = FULL_SCENES.find((s) => s.id === sceneId);
+    if (target && target.eraId === activeEraId && eraFlipRef.current) {
+      clearEraFlip();
+    }
     stepToScene(sceneId);
   };
 
@@ -239,7 +319,13 @@ export function ChronicleExperience() {
           key={eraFlip.token}
           era={eraFlip.era}
           direction={eraFlip.direction}
+          phase={eraFlip.phase}
           token={eraFlip.token}
+          onRequestFlip={() => {
+            if (Date.now() - eraFlip.openedAt >= 200) {
+              startFlipPhase(eraFlip.token);
+            }
+          }}
         />
       )}
 

@@ -57,7 +57,10 @@ def main() -> None:
 
         # Return to Era 1
         page.get_by_test_id("era-tab-era-1").click()
-        page.wait_for_timeout(350)
+        page.wait_for_timeout(300)
+        if page.locator('[data-testid="era-page-flip-overlay"]').count() == 1:
+            page.locator('[data-testid="era-page-flip-overlay"]').click()
+            page.wait_for_timeout(1500)
         assert page.get_by_test_id("right-timeline-rail").is_visible()
         assert page.get_attribute("html", "data-audio-mood") == "ambient"
 
@@ -256,33 +259,52 @@ def main() -> None:
         assert scene12_metrics["visualBottom"] is not None and scene12_metrics["visualBottom"] <= 902, f"scene-12 visual card clips bottom: {scene12_metrics}"
         assert scene12_metrics["dynScrollH"] > scene12_metrics["dynClientH"], f"scene-12 dynasty list should support inner scroll: {scene12_metrics}"
 
-        # 11c. Verify 2-sided 2200ms 3D book page-flip transition on Era switches (FEAT-007)
+        # 11c. Verify 2-phase 4500ms 3D book page-flip (3200ms reading + 1300ms flipping) & early skip (FEAT-013)
         page.get_by_test_id("era-tab-era-1").click()
-        page.wait_for_timeout(2450)
+        page.wait_for_timeout(300)
+        if page.locator('[data-testid="era-page-flip-overlay"]').count() == 1:
+            page.locator('[data-testid="era-page-flip-overlay"]').click()
+            page.wait_for_timeout(1500)
 
         page.get_by_test_id("era-tab-era-2").click()
         flip_fwd = page.wait_for_selector('[data-testid="era-page-flip-overlay"]', state="attached", timeout=1000)
         assert flip_fwd.get_attribute("data-direction") == "forward", "Expected forward direction on era-1 -> era-2"
         assert flip_fwd.get_attribute("data-to-era") == "era-2", "Expected data-to-era=era-2"
+        assert flip_fwd.get_attribute("data-phase") == "reading", "Expected initial reading phase"
         assert page.locator('[data-testid="era-flip-face-front"]').count() == 1, "Missing front face"
         assert page.locator('[data-testid="era-flip-face-back"]').count() == 1, "Missing back face"
-        page.wait_for_timeout(1100)
-        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 1, "2200ms page-flip ended too quickly at 1100ms"
+        assert page.locator('[data-testid="era-flip-progress"]').count() == 1, "Missing reading progress bar"
+        page.wait_for_timeout(1800)
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "reading", "Should stay in reading phase at 1800ms"
+        page.wait_for_timeout(1800)
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "flipping", "Should enter flipping phase by 3600ms"
         page.wait_for_timeout(1400)
-        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Forward page-flip overlay did not unmount cleanly"
+        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Auto 4500ms page-flip overlay did not unmount cleanly"
 
+        # Click early skip on backward transition
         page.get_by_test_id("era-tab-era-1").click()
         flip_bwd = page.wait_for_selector('[data-testid="era-page-flip-overlay"]', state="attached", timeout=1000)
         assert flip_bwd.get_attribute("data-direction") == "backward", "Expected backward direction on era-2 -> era-1"
         assert flip_bwd.get_attribute("data-to-era") == "era-1", "Expected data-to-era=era-1"
-        page.wait_for_timeout(2500)
-        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Backward page-flip overlay did not unmount cleanly"
+        assert flip_bwd.get_attribute("data-phase") == "reading"
+        page.wait_for_timeout(300)
+        page.locator('[data-testid="era-page-flip-overlay"]').click()
+        page.wait_for_timeout(150)
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "flipping", "Click should trigger flipping phase immediately"
+        page.wait_for_timeout(1450)
+        assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Early-clicked backward overlay did not unmount cleanly"
 
-        # Rapid interruption: click era-3 then click era-5 after 200ms
+        # Rapid interruption + Space key early skip: era-3 -> 200ms -> era-5 -> Space
         page.get_by_test_id("era-tab-era-3").click()
         page.wait_for_timeout(200)
         page.get_by_test_id("era-tab-era-5").click()
-        page.wait_for_timeout(2500)
+        page.wait_for_timeout(300)
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-to-era") == "era-5"
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "reading"
+        page.keyboard.press("Space")
+        page.wait_for_timeout(150)
+        assert page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "flipping", "Space should trigger flipping phase immediately"
+        page.wait_for_timeout(1450)
         assert page.get_attribute("main", "data-active-era") == "era-5", "Rapid era switch should settle on era-5"
         assert page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Rapid switch left a stuck flip overlay"
 
@@ -308,7 +330,7 @@ def main() -> None:
         av_page.on("pageerror", lambda err: page_errors.append(str(err)))
         av_page.goto(URL, wait_until="networkidle")
         av_page.get_by_test_id("era-tab-era-2").click()
-        av_page.wait_for_timeout(2500)
+        av_page.wait_for_timeout(400)
         av_page.get_by_test_id("timeline-dot-scene-11").click()
         av_page.wait_for_timeout(750)
         btn_nq = av_page.locator('#scene-11').get_by_test_id("entity-open-ngo-quyen")
@@ -357,7 +379,7 @@ def main() -> None:
             assert "audio/mpeg" in ctype, f"Unexpected content-type for {src_rel}: {ctype}"
 
         av_page.get_by_test_id("era-tab-era-5").click()
-        av_page.wait_for_timeout(2500)
+        av_page.wait_for_timeout(400)
         av_page.get_by_test_id("timeline-dot-scene-56").click()
         av_page.wait_for_timeout(750)
         assert av_page.get_attribute("html", "data-audio-mood") == "ambient", "scene-56 should use ambient mood"

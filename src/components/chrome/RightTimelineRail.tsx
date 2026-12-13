@@ -26,7 +26,7 @@ export function RightTimelineRail({
     <aside
       aria-label="Thanh dòng thời gian chuyển cảnh"
       data-testid="right-timeline-rail"
-      className="fixed top-[calc(50%+36px)] right-3 z-30 hidden -translate-y-1/2 flex-col items-center gap-0.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-panel-solid)] px-1.5 py-1.5 shadow-[var(--shadow-panel)] md:flex lg:right-5"
+      className="fixed top-[calc(50%+36px)] right-3 z-[36] hidden -translate-y-1/2 flex-col items-center gap-0.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-panel-solid)] px-1.5 py-1.5 shadow-[var(--shadow-panel)] md:flex lg:right-5"
     >
       <button
         type="button"

@@ -5,24 +5,33 @@ import type { EraOverview } from '@/data/works/viet-nam-su-luoc/types';
 export interface EraPageFlipOverlayProps {
   era: EraOverview;
   direction: 'forward' | 'backward';
+  phase: 'reading' | 'flipping';
   token: number;
+  onRequestFlip: () => void;
 }
 
 export function EraPageFlipOverlay({
   era,
   direction,
+  phase,
   token,
+  onRequestFlip,
 }: EraPageFlipOverlayProps) {
   const isForward = direction === 'forward';
+  const isReading = phase === 'reading';
 
   return (
     <div
       data-testid="era-page-flip-overlay"
       data-direction={direction}
+      data-phase={phase}
       data-to-era={era.id}
       data-flip-token={token}
-      aria-hidden="true"
-      className="era-flip-stage pointer-events-none fixed inset-x-0 top-[104px] bottom-0 z-[35] flex items-center justify-center overflow-hidden p-4 sm:p-8 md:top-[120px]"
+      aria-hidden={!isReading}
+      onClick={isReading ? onRequestFlip : undefined}
+      className={`era-flip-stage fixed inset-x-0 top-[104px] bottom-0 z-[35] flex items-center justify-center overflow-hidden p-4 sm:p-8 md:top-[120px] ${
+        isReading ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
+      }`}
     >
       <div className="era-flip-backdrop absolute inset-0" />
 
@@ -89,6 +98,18 @@ export function EraPageFlipOverlay({
                 <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.16em] text-[var(--ink-secondary)] sm:mt-4">
                   {isForward ? 'Tiến tới chương sau' : 'Trở lại chương trước'}
                 </p>
+
+                <div className="mt-3 flex w-full max-w-[260px] flex-col items-center gap-1.5 sm:mt-4">
+                  <div
+                    data-testid="era-flip-progress"
+                    className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
+                  >
+                    <div className="era-flip-progress-bar h-full w-full bg-[var(--accent-cinnabar)]" />
+                  </div>
+                  <p className="text-[11px] font-medium text-[var(--ink-secondary)]">
+                    Nhấn hoặc cuộn để lật trang ngay
+                  </p>
+                </div>
               </div>
             </div>
           </div>
