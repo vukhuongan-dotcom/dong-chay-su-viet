@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { UserRound, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { EntityAvatar } from '@/components/visuals/EntityAvatar';
 import type { HistoricalEntity } from '@/data/works/viet-nam-su-luoc/types';
 
 interface EntityDetailDrawerProps {
@@ -35,10 +36,8 @@ export function EntityDetailDrawer({ entity, onClose }: EntityDetailDrawerProps)
     >
       <div className="w-full max-w-xl rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-              <UserRound className="h-5 w-5 text-[var(--accent-cinnabar)]" strokeWidth={1.5} />
-            </div>
+          <div className="flex items-start gap-3.5">
+            <EntityAvatar src={entity.avatarSrc} name={entity.name} size="lg" priority />
             <div>
               <span className="tabular-nums text-xs font-medium text-[var(--accent-bronze)]">
                 {entity.era} · {entity.years}

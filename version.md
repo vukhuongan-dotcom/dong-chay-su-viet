@@ -8,7 +8,15 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 ## [Unreleased]
 
 ### Added
-- Nâng cấp hiệu ứng lật trang sách cổ thư 2 mặt 3D nhịp điện ảnh 2.200ms (`[FEAT-007]`).
+- Thiết kế 32 avatar chân dung khắc gỗ thủy mặc thuần Việt và tab Danh nhân trong Mục lục (`[FEAT-008]`).
+
+## [1.2.0] - 2026-12-13
+
+### Added
+- Thiết kế trọn bộ **32 avatar chân dung khắc gỗ & thủy mặc thuần Việt** (`512×512 .webp` tại `public/images/avatars/`) cho toàn bộ `32` hồ sơ nhân vật trong `HISTORICAL_ENTITIES` từ Kinh Dương Vương đến Phan Đình Phùng ([FEAT-008]):
+  - Phục trang thuần Việt theo từng triều đại (gồm 2 khung đôi *Kinh Dương Vương & Lạc Long Quân* và *Hai Bà Trưng*), đồng bộ bảng màu giấy dó `#FAF7F0` / tối `#111318` / son đỏ `#9B1C1C`.
+  - Tạo thành phần `EntityAvatar` tích hợp tại **3 vị trí**: nút *Hồ sơ* trên từng cảnh (`28px`, giữ nguyên chiều cao `reading-panel`), hộp thoại `EntityDetailDrawer` (`88px`), và bổ sung tab **Danh nhân (32)** tìm kiếm không dấu trong hộp thoại `Mục lục` (`TopChronicleBar`).
+  - Bổ sung kiểm định `test_avatars_32_unique_and_valid_on_disk` trong `tests/test_historical_integrity.py` và bài kiểm tra Playwright tải ảnh thật + tab Danh nhân trong `tests/e2e_prototype_verify.py`.
 
 ## [1.1.1] - 2026-12-13
 

@@ -76,6 +76,7 @@ export interface HistoricalEntity {
   title: string;
   era: string;
   years: string;
+  avatarSrc: string;
   roleSummary: string;
   highlights: string[];
   quote: string;

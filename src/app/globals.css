@@ -96,6 +96,10 @@ table,
   box-shadow: var(--shadow-panel);
 }
 
+[data-theme="dark"] .entity-avatar-img {
+  filter: brightness(0.92) contrast(1.04);
+}
+
 .gpu-transition {
   transition-property: transform, opacity;
   transition-duration: 420ms;

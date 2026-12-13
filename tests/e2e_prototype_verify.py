@@ -297,6 +297,52 @@ def main() -> None:
         assert rm_page.get_attribute("main", "data-active-era") == "era-2"
         rm_ctx.close()
 
+        # 11d. Verify 32 historical entity avatars & TOC Danh nhan tab (FEAT-008)
+        av_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        av_page = av_ctx.new_page()
+        av_page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+        av_page.on("pageerror", lambda err: page_errors.append(str(err)))
+        av_page.goto(URL, wait_until="networkidle")
+        av_page.get_by_test_id("era-tab-era-2").click()
+        av_page.wait_for_timeout(2500)
+        av_page.get_by_test_id("timeline-dot-scene-11").click()
+        av_page.wait_for_timeout(750)
+        btn_nq = av_page.locator('#scene-11').get_by_test_id("entity-open-ngo-quyen")
+        btn_nq.scroll_into_view_if_needed()
+        av_page.wait_for_timeout(200)
+        nq_img_ok = btn_nq.locator("img").evaluate("el => el.complete && el.naturalWidth >= 256")
+        assert nq_img_ok, "Scene-11 ngo-quyen button avatar failed to load"
+
+        btn_nq.click()
+        av_page.wait_for_timeout(250)
+        drawer_img_ok = av_page.locator('#entity-drawer-title').locator('..').locator('..').locator('img').evaluate(
+            "el => el.complete && el.naturalWidth >= 256"
+        )
+        assert drawer_img_ok, "EntityDetailDrawer avatar failed to load"
+        av_page.get_by_test_id("entity-drawer-close").click()
+        av_page.wait_for_timeout(200)
+
+        av_page.get_by_test_id("toc-open-btn").click()
+        av_page.wait_for_timeout(250)
+        av_page.get_by_test_id("toc-tab-entities").click()
+        av_page.wait_for_timeout(200)
+        assert av_page.locator('[data-testid^="toc-entity-item-"]').count() == 32, "Expected 32 entities in TOC tab"
+
+        av_page.get_by_test_id("toc-search-input").fill("quang trung")
+        av_page.wait_for_timeout(200)
+        assert av_page.locator('[data-testid^="toc-entity-item-"]').count() == 1
+        qt_item = av_page.get_by_test_id("toc-entity-item-quang-trung")
+        assert qt_item.is_visible()
+        qt_item.click()
+        av_page.wait_for_timeout(250)
+        assert "Quang Trung" in (av_page.locator("#entity-drawer-title").text_content() or "")
+        qt_drawer_img = av_page.locator('#entity-drawer-title').locator('..').locator('..').locator('img').evaluate(
+            "el => el.complete && el.naturalWidth >= 256"
+        )
+        assert qt_drawer_img, "Quang Trung drawer avatar failed to load"
+        av_page.get_by_test_id("entity-drawer-close").click()
+        av_ctx.close()
+
         # 12. Mobile 390x844 DPR=2 Skia ceiling check on longest Era (Era V: 17 scenes)
         m_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True)
         m_page = m_ctx.new_page()

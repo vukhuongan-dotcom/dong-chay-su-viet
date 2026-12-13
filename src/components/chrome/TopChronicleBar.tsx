@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import audioConfig from '@/data/audio-config.json';
 import { EraSwitcherBar } from '@/components/chrome/EraSwitcherBar';
+import { EntityAvatar } from '@/components/visuals/EntityAvatar';
 import type {
   EraId,
   EraOverview,
@@ -39,6 +40,7 @@ interface TopChronicleBarProps {
   onVolumeChange: (val: number) => void;
   onSelectEra: (eraId: EraId) => void;
   onSelectScene: (sceneId: string) => void;
+  onSelectEntity: (entity: HistoricalEntity) => void;
   onTocOpenChange?: (open: boolean) => void;
 }
 
@@ -66,15 +68,18 @@ export function TopChronicleBar({
   onVolumeChange,
   onSelectEra,
   onSelectScene,
+  onSelectEntity,
   onTocOpenChange,
 }: TopChronicleBarProps) {
   const [tocOpen, setTocOpen] = useState(false);
+  const [tocTab, setTocTab] = useState<'scenes' | 'entities'>('scenes');
   const [searchQuery, setSearchQuery] = useState('');
 
   const updateTocOpen = (next: boolean) => {
     setTocOpen(next);
     if (!next) {
       setSearchQuery('');
+      setTocTab('scenes');
     }
     onTocOpenChange?.(next);
   };
@@ -139,6 +144,18 @@ export function TopChronicleBar({
     () => groupedMatches.reduce((acc, g) => acc + g.scenes.length, 0),
     [groupedMatches]
   );
+
+  const entityList = useMemo(() => Object.values(entities), [entities]);
+
+  const matchedEntities = useMemo(() => {
+    if (!normalizedQuery) return entityList;
+    return entityList.filter((ent) => {
+      const haystack = normalizeVietnamese(
+        [ent.name, ent.title, ent.era, ent.years].join(' ')
+      );
+      return haystack.includes(normalizedQuery);
+    });
+  }, [entityList, normalizedQuery]);
 
   return (
     <>
@@ -294,7 +311,7 @@ export function TopChronicleBar({
                   Hành Trình {allScenes.length} Phân Cảnh
                 </h2>
                 <p className="text-xs text-[var(--ink-secondary)]">
-                  Ấn bản Hoàn chỉnh v1.0.0 — Trọn bộ 53 Chương
+                  Ấn bản Hoàn chỉnh v1.2.0 — 53 Chương · {entityList.length} Danh nhân
                 </p>
               </div>
               <button
@@ -338,18 +355,96 @@ export function TopChronicleBar({
                   </button>
                 )}
               </div>
+              <div className="mt-2.5 flex gap-1.5" role="tablist" aria-label="Chế độ xem mục lục">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tocTab === 'scenes'}
+                  data-testid="toc-tab-scenes"
+                  onClick={() => setTocTab('scenes')}
+                  className={`min-h-[36px] flex-1 rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    tocTab === 'scenes'
+                      ? 'border-[var(--accent-cinnabar)] bg-[var(--accent-cinnabar)] text-[var(--accent-cinnabar-ink)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent-bronze)]'
+                  }`}
+                >
+                  Phân cảnh ({allScenes.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tocTab === 'entities'}
+                  data-testid="toc-tab-entities"
+                  onClick={() => setTocTab('entities')}
+                  className={`min-h-[36px] flex-1 rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    tocTab === 'entities'
+                      ? 'border-[var(--accent-cinnabar)] bg-[var(--accent-cinnabar)] text-[var(--accent-cinnabar-ink)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent-bronze)]'
+                  }`}
+                >
+                  Danh nhân ({entityList.length})
+                </button>
+              </div>
               <div className="mt-1.5 flex items-center justify-between text-[11px] text-[var(--ink-secondary)]">
                 <span className="tabular-nums">
-                  {normalizedQuery
-                    ? `Tìm thấy ${totalMatchCount}/${allScenes.length} phân cảnh`
-                    : `Đủ 5 Thời đại · ${allScenes.length} phân cảnh`}
+                  {tocTab === 'entities'
+                    ? normalizedQuery
+                      ? `Tìm thấy ${matchedEntities.length}/${entityList.length} danh nhân`
+                      : `Trọn bộ ${entityList.length} danh nhân lịch sử`
+                    : normalizedQuery
+                      ? `Tìm thấy ${totalMatchCount}/${allScenes.length} phân cảnh`
+                      : `Đủ 5 Thời đại · ${allScenes.length} phân cảnh`}
                 </span>
                 <span>Hỗ trợ gõ không dấu</span>
               </div>
             </div>
 
             <nav className="flex-1 overflow-y-auto p-4" data-allow-inner-scroll="true">
-              {groupedMatches.length === 0 ? (
+              {tocTab === 'entities' ? (
+                matchedEntities.length === 0 ? (
+                  <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-center">
+                    <p className="text-sm font-medium text-[var(--ink-primary)]">
+                      Không tìm thấy danh nhân khớp “{searchQuery}”.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="mt-3 inline-flex min-h-[44px] items-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-xs font-medium text-[var(--accent-cinnabar)]"
+                    >
+                      Hiển thị toàn bộ {entityList.length} danh nhân
+                    </button>
+                  </div>
+                ) : (
+                  <ul className="grid grid-cols-1 gap-2">
+                    {matchedEntities.map((ent) => (
+                      <li key={ent.id}>
+                        <button
+                          type="button"
+                          data-testid={`toc-entity-item-${ent.id}`}
+                          onClick={() => {
+                            updateTocOpen(false);
+                            onSelectEntity(ent);
+                          }}
+                          className="flex min-h-[68px] w-full items-center gap-3 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-left transition-colors hover:border-[var(--accent-cinnabar)]"
+                        >
+                          <EntityAvatar src={ent.avatarSrc} name={ent.name} size="md" />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-semibold text-[var(--ink-primary)]">
+                              {ent.name}
+                            </div>
+                            <div className="mt-0.5 line-clamp-1 text-xs text-[var(--ink-secondary)]">
+                              {ent.title}
+                            </div>
+                            <div className="mt-0.5 tabular-nums text-[11px] font-medium text-[var(--accent-bronze)]">
+                              {ent.era} · {ent.years}
+                            </div>
+                          </div>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              ) : groupedMatches.length === 0 ? (
                 <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-center">
                   <p className="text-sm font-medium text-[var(--ink-primary)]">
                     Không tìm thấy phân cảnh khớp “{searchQuery}”.

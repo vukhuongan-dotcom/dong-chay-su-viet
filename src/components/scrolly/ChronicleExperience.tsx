@@ -11,7 +11,6 @@ import {
   Play,
   Sparkles,
   Swords,
-  UserRound,
 } from 'lucide-react';
 import audioConfig from '@/data/audio-config.json';
 import { RightTimelineRail } from '@/components/chrome/RightTimelineRail';
@@ -19,6 +18,7 @@ import { TopChronicleBar } from '@/components/chrome/TopChronicleBar';
 import { EraPageFlipOverlay } from '@/components/scrolly/EraPageFlipOverlay';
 import { BattleTacticalStage } from '@/components/visuals/BattleTacticalStage';
 import { DynastyTimelineChart } from '@/components/visuals/DynastyTimelineChart';
+import { EntityAvatar } from '@/components/visuals/EntityAvatar';
 import { EntityDetailDrawer } from '@/components/visuals/EntityDetailDrawer';
 import { TerritoryEvolutionMap } from '@/components/visuals/TerritoryEvolutionMap';
 import { HISTORICAL_ENTITIES } from '@/data/works/viet-nam-su-luoc/entities';
@@ -236,6 +236,7 @@ export function ChronicleExperience() {
         onVolumeChange={(v) => audioEngineRef.current?.setVolume(v)}
         onSelectEra={stepToEra}
         onSelectScene={scrollToScene}
+        onSelectEntity={setSelectedEntity}
         onTocOpenChange={setTocOpen}
       />
 
@@ -575,13 +576,9 @@ export function ChronicleExperience() {
                                 type="button"
                                 onClick={() => setSelectedEntity(ent)}
                                 data-testid={`entity-open-${eid}`}
-                                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-cinnabar)]"
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 pr-3 pl-1.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-cinnabar)]"
                               >
-                                <UserRound
-                                  className="h-3.5 w-3.5 text-[var(--accent-cinnabar)]"
-                                  strokeWidth={1.5}
-                                  aria-hidden="true"
-                                />
+                                <EntityAvatar src={ent.avatarSrc} name={ent.name} size="sm" />
                                 <span>Hồ sơ: {ent.name}</span>
                               </button>
                             );

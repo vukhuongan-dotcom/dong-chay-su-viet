@@ -317,3 +317,28 @@ def test_map_stages_8_and_battles_6_in_components() -> None:
     for bid in EXPECTED_BATTLES:
         assert bid in types_ts, f"Missing BattleId {bid} in types.ts"
         assert bid in battle_tsx, f"Missing BattleId {bid} in BattleTacticalStage.tsx"
+
+
+def test_avatars_32_unique_and_valid_on_disk() -> None:
+    entities_ts = (ROOT / "src/data/works/viet-nam-su-luoc/entities.ts").read_text(encoding="utf-8")
+    ent_blocks = _split_entity_blocks(entities_ts)
+    assert len(ent_blocks) == 32, f"Expected 32 entities, got {len(ent_blocks)}"
+
+    avatar_paths: list[str] = []
+    for b in ent_blocks:
+        eid = _extract_ts_string_field(b, "id")
+        av = _extract_ts_string_field(b, "avatarSrc")
+        assert eid and av == f"/images/avatars/{eid}.webp", f"Entity {eid} has invalid avatarSrc {av!r}"
+        avatar_paths.append(av)
+
+        p = ROOT / "public" / av.lstrip("/")
+        assert p.exists(), f"Missing avatar file {p}"
+        sz = p.stat().st_size
+        assert 5_000 < sz < 250_000, f"Avatar file {p} size {sz} out of range (5KB..250KB)"
+        with Image.open(p) as im:
+            im.verify()
+        with Image.open(p) as im2:
+            assert im2.format == "WEBP", f"Avatar {p} must be WEBP, got {im2.format}"
+            assert im2.size == (512, 512), f"Avatar {p} must be 512x512, got {im2.size}"
+
+    assert len(set(avatar_paths)) == 32, "Duplicate avatarSrc paths detected"

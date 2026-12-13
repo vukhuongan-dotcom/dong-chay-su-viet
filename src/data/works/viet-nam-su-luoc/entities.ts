@@ -12,6 +12,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Thủy tổ họ Hồng Bàng — Nước Xích Quỷ & Văn Lang',
     era: 'Thời Đại I · Thượng Cổ',
     years: 'Khoảng 2879 – 258 TCN',
+avatarSrc: '/images/avatars/kinh-duong-vuong.webp',
     roleSummary:
       'Người mở đầu truyền thuyết dựng nước: từ Kinh Dương Vương (Lộc Tục) đến Lạc Long Quân – Âu Cơ và 18 đời Hùng Vương đóng đô ở Phong Châu, chia nước Văn Lang thành 15 bộ.',
     highlights: [
@@ -30,6 +31,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Vua nước Âu Lạc — Người xây thành Cổ Loa',
     era: 'Thời Đại I · Thượng Cổ',
     years: '257 – 207 TCN',
+avatarSrc: '/images/avatars/an-duong-vuong.webp',
     roleSummary:
       'Hợp nhất Văn Lang lập nên nước Âu Lạc, dời trung tâm xuống đồng bằng Phong Khê và xây dựng Loa Thành ba vòng xoáy trôn ốc kiên cố bậc nhất cổ sử.',
     highlights: [
@@ -48,6 +50,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Người lập nước Nam Việt ở Phiên Ngung',
     era: 'Thời Đại I · Thượng Cổ',
     years: '207 – 137 TCN',
+avatarSrc: '/images/avatars/trieu-vu-vuong.webp',
     roleSummary:
       'Quan úy quận Nam Hải nhân buổi nhà Tần suy yếu đã sáp nhập Âu Lạc, lập nước Nam Việt đóng đô tại Phiên Ngung, giữ thế tự chủ trước nhà Tây Hán suốt hơn 70 năm.',
     highlights: [
@@ -66,6 +69,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Hai vị nữ anh hùng đầu tiên dựng nền tự chủ',
     era: 'Thời Đại II · Bắc Thuộc',
     years: '40 – 43',
+avatarSrc: '/images/avatars/trung-nu-vuong.webp',
     roleSummary:
       'Con gái Lạc tướng huyện Mê Linh, phất cờ khởi nghĩa năm 40 đánh đuổi thái thú Tô Định, thu phục 65 thành trì từ Giao Chỉ đến Cửu Chân, Nhật Nam và Hợp Phố.',
     highlights: [
@@ -84,6 +88,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Nhụy Kiều Tướng Quân khởi nghĩa chống Đông Ngô',
     era: 'Thời Đại II · Bắc Thuộc',
     years: '226 – 248',
+avatarSrc: '/images/avatars/ba-trieu.webp',
     roleSummary:
       'Nữ tướng quận Cửu Chân tụ nghĩa hơn một nghìn tráng sĩ trên núi, năm 248 mặc áo giáp vàng cưỡi voi đánh đuổi quan lại tàn ác của nhà Đông Ngô.',
     highlights: [
@@ -102,6 +107,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Người dựng nước Vạn Xuân & niên hiệu Thiên Đức',
     era: 'Thời Đại II · Bắc Thuộc',
     years: '503 – 548 (Trị vì 544 – 548)',
+avatarSrc: '/images/avatars/ly-nam-de.webp',
     roleSummary:
       'Hào kiệt đất Thái Bình (Phong Châu) đánh đuổi thứ sử tàn bạo Tiêu Tư nhà Lương, đánh bại Lâm Ấp ở Cửu Đức và năm 544 tự xưng Nam Việt Đế, lập quốc hiệu Vạn Xuân.',
     highlights: [
@@ -120,6 +126,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Dạ Trạch Vương dùng chiến thuật du kích khôi phục Long Biên',
     era: 'Thời Đại II · Bắc Thuộc',
     years: 'Trị vì 549 – 571',
+avatarSrc: '/images/avatars/trieu-quang-phuc.webp',
     roleSummary:
       'Tả tướng quân của Lý Nam Đế, lui quân về đầm lầy Dạ Trạch dùng thuyền độc mộc đánh đêm tiêu hao quân Trần Bá Tiên, rồi thu phục lại thành Long Biên.',
     highlights: [
@@ -138,6 +145,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Vua Đen khởi nghĩa Hoan Châu chống nhà Đường',
     era: 'Thời Đại II · Bắc Thuộc',
     years: '722',
+avatarSrc: '/images/avatars/mai-hac-de.webp',
     roleSummary:
       'Người huyện Thiên Lộc (Hà Tĩnh) căm phẫn ách bóc lột của An Nam Đô hộ phủ nhà Đường, dựng căn cứ ở Hoan Châu (Nam Đàn), xưng Hoàng đế và liên kết Lâm Ấp, Chân Lạp.',
     highlights: [
@@ -156,6 +164,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Anh hùng Đường Lâm hạ phủ Đô hộ nhà Đường',
     era: 'Thời Đại II · Bắc Thuộc',
     years: '791',
+avatarSrc: '/images/avatars/phung-hung.webp',
     roleSummary:
       'Người quận Đường Lâm (Sơn Tây) khởi binh đánh phủ thành An Nam Đô hộ khi Cao Chính Bình đánh sưu thuế nặng nề, chiếm giữ phủ thành và được dân tôn làm Bố Cái Đại Vương.',
     highlights: [
@@ -174,6 +183,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Người mở nền tự chủ họ Khúc tại Giao Châu',
     era: 'Thời Đại II · Bắc Thuộc',
     years: '906 – 907',
+avatarSrc: '/images/avatars/khuc-thua-du.webp',
     roleSummary:
       'Hào trưởng đất Hồng Châu (Hải Dương) tính khoan hòa thương dân; nhân buổi nhà Đường suy vi năm 906, ông được suy tôn làm Tĩnh Hải Tiết Độ Sứ, đặt nền tự quản cho người Việt.',
     highlights: [
@@ -192,6 +202,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Người mở kỷ nguyên Tự Chủ trên sông Bạch Đằng',
     era: 'Thời Đại II → III · Bạch Đằng 938',
     years: '898 – 944 (Trị vì 939 – 944)',
+avatarSrc: '/images/avatars/ngo-quyen.webp',
     roleSummary:
       'Tướng tài quê Đường Lâm; năm 938 trừ nghịch thần Kiều Công Tiện, bày trận cọc gỗ bịt sắt dưới lòng sông Bạch Đằng tiêu diệt hạm đội Nam Hán và thái tử Hoằng Tháo.',
     highlights: [
@@ -210,6 +221,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Vạn Thắng Vương dẹp 12 sứ quân, lập nước Đại Cồ Việt',
     era: 'Thời Đại III · Tự Chủ',
     years: '924 – 979 (Trị vì 968 – 979)',
+avatarSrc: '/images/avatars/dinh-tien-hoang.webp',
     roleSummary:
       'Người động Hoa Lư thuở nhỏ lấy bông lau làm cờ tập trận, lớn lên dẹp yên loạn Thập nhị Sứ quân chỉ trong một năm, lên ngôi Hoàng đế và đặt quốc hiệu Đại Cồ Việt.',
     highlights: [
@@ -228,6 +240,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Vị vua phá Tống bình Chiêm, bảo vệ non sông Đại Cồ Việt',
     era: 'Thời Đại III · Tự Chủ',
     years: '941 – 1005 (Trị vì 980 – 1005)',
+avatarSrc: '/images/avatars/le-dai-hanh.webp',
     roleSummary:
       'Thập đạo Tướng quân triều Đinh được quân sĩ suy tôn lên ngôi trước nguy cơ xâm lăng của nhà Tống năm 980; ông dùng mưu chém Hầu Nhân Bảo ở Chi Lăng, đẩy lui thủy quân Lưu Trừng.',
     highlights: [
@@ -246,6 +259,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Vị vua khai sáng triều Lý & Kinh đô Thăng Long',
     era: 'Thời Đại III · Tự Chủ',
     years: '974 – 1028 (Trị vì 1009 – 1028)',
+avatarSrc: '/images/avatars/ly-thai-to.webp',
     roleSummary:
       'Từ Tả thân vệ Điện tiền Chỉ huy sứ triều Tiền Lê, được Đào Cam Mộc và thiền sư Vạn Hạnh phò tá lên ngôi, thực hiện cuộc dời đô lịch sử ra Thăng Long năm 1010.',
     highlights: [
@@ -264,6 +278,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Danh tướng phá Tống bình Chiêm, lập phòng tuyến Như Nguyệt',
     era: 'Thời Đại III · Tự Chủ',
     years: '1019 – 1105',
+avatarSrc: '/images/avatars/ly-thuong-kiet.webp',
     roleSummary:
       'Bậc danh tướng kiệt xuất triều Lý quê phường Thái Hòa (Thăng Long): chủ động đánh Khâm – Liêm – Ung Châu (1075), rồi chặn đứng đại quân Quách Quỳ trên sông Như Nguyệt (1077).',
     highlights: [
@@ -282,6 +297,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Vị vua khai sáng triều Trần & chiến thắng Đông Bộ Đầu',
     era: 'Thời Đại III · Tự Chủ',
     years: '1218 – 1277 (Trị vì 1225 – 1258)',
+avatarSrc: '/images/avatars/tran-thai-tong.webp',
     roleSummary:
       'Lên ngôi năm 1225, chấn hưng luật pháp, chia 12 lộ, lập lệ đinh điền và năm 1258 trực tiếp phản công ở Đông Bộ Đầu đánh tan cuộc xâm lược Mông Cổ lần thứ nhất.',
     highlights: [
@@ -300,6 +316,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Quốc công Tiết chế thống lĩnh quân dân kháng Nguyên-Mông',
     era: 'Thời Đại III · Tự Chủ (Nhà Trần)',
     years: '1228 – 1300',
+avatarSrc: '/images/avatars/tran-quoc-tuan.webp',
     roleSummary:
       'Tổng chỉ huy quân đội Đại Việt trong hai cuộc kháng chiến chống đế quốc Nguyên-Mông (1285 và 1288), soạn Hịch Tướng Sĩ và trực tiếp bày trận Bạch Đằng giang.',
     highlights: [
@@ -318,6 +335,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Vua khai sáng nhà Hồ & thành Tây Đô',
     era: 'Thời Đại III · Tự Chủ',
     years: '1336 – 1407',
+avatarSrc: '/images/avatars/ho-quy-ly.webp',
     roleSummary:
       'Chính trị gia nhiều cải cách (hạn điền, hạn nô, tiền giấy, thi cử thực dụng, xây thành đá Tây Đô) nhưng việc thoán ngôi nhà Trần làm mất lòng dân trước họa xâm lăng nhà Minh.',
     highlights: [
@@ -336,6 +354,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Bình Định Vương khởi nghĩa Lam Sơn, dựng triều Hậu Lê',
     era: 'Thời Đại III · Tự Chủ',
     years: '1385 – 1433 (Trị vì 1428 – 1433)',
+avatarSrc: '/images/avatars/le-thai-to.webp',
     roleSummary:
       'Hào kiệt đất Lam Sơn (Thanh Hóa) nếm mật nằm gai suốt mười năm chống giặc Minh (1418–1427), phá tan viện binh Liễu Thăng ở Chi Lăng – Xương Giang và mở triều Hậu Lê.',
     highlights: [
@@ -354,6 +373,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Bậc quân sư mưu lược & tác giả Bình Ngô Đại Cáo',
     era: 'Thời Đại III · Tự Chủ',
     years: '1380 – 1442',
+avatarSrc: '/images/avatars/nguyen-trai.webp',
     roleSummary:
       'Tiến sĩ năm 1400, mang lời dặn trả thù nhà rửa thẹn nước của cha Nguyễn Phi Khanh tìm vào Lỗi Giang dâng sách Bình Ngô, dùng mưu công tâm hạ hàng loạt thành lũy Minh.',
     highlights: [
@@ -372,6 +392,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Minh quân thời thịnh thế Hồng Đức (1460 – 1497)',
     era: 'Thời Đại III · Tự Chủ',
     years: '1442 – 1497 (Trị vì 1460 – 1497)',
+avatarSrc: '/images/avatars/le-thanh-tong.webp',
     roleSummary:
       'Đưa chế độ quân chủ Đại Việt lên đỉnh cao văn trị và võ công: cải tổ hành chính 13 đạo, ban hành Luật Hồng Đức, lập Tao Đàn, vẽ bản đồ Hồng Đức và mở cõi tới Phú Yên.',
     highlights: [
@@ -390,6 +411,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Người lập nhà Mạc, mở đầu thời kỳ Nam Bắc Triều',
     era: 'Thời Đại IV · Phân Tranh',
     years: '1483 – 1541 (Trị vì 1527 – 1529)',
+avatarSrc: '/images/avatars/mac-dang-dung.webp',
     roleSummary:
       'Từ võ quan Đô lực sĩ nắm binh quyền cuối triều Lê sơ, năm 1527 cướp ngôi lập nhà Mạc, làm bùng phát cuộc chiến Nam–Bắc Triều kéo dài hơn sáu mươi năm.',
     highlights: [
@@ -408,6 +430,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Trình Quốc Công — Bậc trí giả thời Nam Bắc phân tranh',
     era: 'Thời Đại IV · Phân Tranh',
     years: '1491 – 1585',
+avatarSrc: '/images/avatars/nguyen-binh-khiem.webp',
     roleSummary:
       'Danh sĩ bậc nhất thế kỷ XVI cáo quan về trí sĩ ở Trung Am (Hải Dương), đưa ra những lời khuyên chiến lược định hình cục diện Lê–Mạc và gợi mở đường Nam tiến cho Nguyễn Hoàng.',
     highlights: [
@@ -426,6 +449,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Đoan Quận Công mở nền cơ nghiệp Đàng Trong ở Thuận – Quảng',
     era: 'Thời Đại IV · Phân Tranh',
     years: '1525 – 1613',
+avatarSrc: '/images/avatars/nguyen-hoang.webp',
     roleSummary:
       'Con trai Nguyễn Kim, năm 1558 xin vào trấn thủ Thuận Hóa rồi kiêm lĩnh Quảng Nam, chiêu hiền đãi sĩ và mở mang phủ Phú Yên năm 1611, đặt nền móng cho sự nghiệp họ Nguyễn.',
     highlights: [
@@ -444,6 +468,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Quân sư xây Lũy Thầy, giúp chúa Nguyễn giữ vững Đàng Trong',
     era: 'Thời Đại IV · Phân Tranh',
     years: '1572 – 1634',
+avatarSrc: '/images/avatars/dao-duy-tu.webp',
     roleSummary:
       'Người Thanh Hóa học rộng tài cao nhưng bị cấm thi vì xuất thân nhà xướng hát, bèn vào Nam phò tá chúa Sãi Nguyễn Phúc Nguyên, thiết kế đồn Trường Dục và hệ thống Lũy Thầy.',
     highlights: [
@@ -462,6 +487,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Bình Tây Sát Bắc — Anh hùng áo vải đại phá quân Xiêm & quân Thanh',
     era: 'Thời Đại IV · Phân Tranh',
     years: '1753 – 1792 (Trị vì 1788 – 1792)',
+avatarSrc: '/images/avatars/quang-trung.webp',
     roleSummary:
       'Thiên tài quân sự kiệt xuất của phong trào Tây Sơn: đại thắng Rạch Gầm – Xoài Mút (1785), dứt nghiệp chúa Trịnh (1786) và hành quân thần tốc đại phá 20 vạn quân Thanh mùa xuân Kỷ Dậu (1789).',
     highlights: [
@@ -480,6 +506,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Thế Tổ Cao Hoàng Đế — Người thống nhất giang sơn năm 1802',
     era: 'Thời Đại IV → V · Cận Kim',
     years: '1762 – 1820 (Trị vì 1802 – 1820)',
+avatarSrc: '/images/avatars/gia-long.webp',
     roleSummary:
       'Sau 24 năm gian nan phục quốc ở Gia Định và Phú Quốc, năm 1802 Nguyễn Phúc Ánh nhất thống Nam – Bắc, định quốc hiệu Việt Nam, đóng đô tại Huế và ban hành Hoàng Việt Luật Lệ.',
     highlights: [
@@ -498,6 +525,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Thánh Tổ Nhân Hoàng Đế — Cải cách hành chính & Quốc hiệu Đại Nam',
     era: 'Thời Đại V · Cận Kim',
     years: '1791 – 1841 (Trị vì 1820 – 1841)',
+avatarSrc: '/images/avatars/minh-menh.webp',
     roleSummary:
       'Vị vua cần mẫn tinh thông Nho học, lập Nội Các và Cơ Mật Viện, bỏ trấn đặt 31 tỉnh toàn quốc năm 1831, mở khoa thi Hội – Đình và đưa cương vực Đại Nam tới độ rộng lớn nhất.',
     highlights: [
@@ -516,6 +544,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Dực Tông Anh Hoàng Đế — Bi kịch vương triều trước sóng gió phương Tây',
     era: 'Thời Đại V · Cận Kim',
     years: '1829 – 1883 (Trị vì 1847 – 1883)',
+avatarSrc: '/images/avatars/tu-duc.webp',
     roleSummary:
       'Ông vua hiếu học, văn hay chữ tốt và rất có hiếu với thái hậu Từ Dụ, nhưng trị vì trong bối cảnh nội loạn triền miên, triều thần bảo thủ không kịp duy tân khi Pháp nổ súng xâm lược.',
     highlights: [
@@ -534,6 +563,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Lão thần trung liệt ba triều tại Đà Nẵng, Gia Định & Hà Nội',
     era: 'Thời Đại V · Cận Kim',
     years: '1800 – 1873',
+avatarSrc: '/images/avatars/nguyen-tri-phuong.webp',
     roleSummary:
       'Vị danh tướng thanh bạch xuất thân lại điển, trải qua ba triều Minh Mệnh – Thiệu Trị – Tự Đức, kiên cường chỉ huy giữ Đà Nẵng (1858), đại đồn Chí Hòa (1861) và thành Hà Nội (1873).',
     highlights: [
@@ -552,6 +582,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Vị tổng đốc tuẫn tiết giữ khí tiết thành Hà Nội năm 1882',
     era: 'Thời Đại V · Cận Kim',
     years: '1828 – 1882',
+avatarSrc: '/images/avatars/hoang-dieu.webp',
     roleSummary:
       'Tổng đốc Hà Ninh khi đại tá Henri Rivière đem quân ra Bắc Kỳ lần thứ hai; dù nhận tối hậu thư hạn ba giờ giải binh sáng mồng 8 tháng 3 năm Nhâm Ngọ (1882), ông vẫn kiên quyết giữ thành đến phút cuối.',
     highlights: [
@@ -570,6 +601,7 @@ export const HISTORICAL_ENTITIES: Record<string, HistoricalEntity> = {
     title: 'Lãnh tụ phong trào Cần Vương căn cứ Vũ Quang – Hương Khê',
     era: 'Thời Đại V · Cận Kim',
     years: '1847 – 1895',
+avatarSrc: '/images/avatars/phan-dinh-phung.webp',
     roleSummary:
       'Đình nguyên Tiến sĩ đời Tự Đức, từng dũng cảm phản đối việc Tôn Thất Thuyết và Nguyễn Văn Tường phế lập vua Dục Đức; sau hưởng ứng Chiếu Cần Vương, lập căn cứ Vũ Quang kháng Pháp suốt mười năm.',
     highlights: [
