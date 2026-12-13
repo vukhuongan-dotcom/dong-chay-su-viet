@@ -27,6 +27,7 @@ import { FULL_SCENES } from '@/data/works/viet-nam-su-luoc/scenes-full';
 import type { EraId, EraOverview, HistoricalEntity } from '@/data/works/viet-nam-su-luoc/types';
 import { useActiveScene } from '@/hooks/useActiveScene';
 import { type EraTransitionEvent, useSceneStepper } from '@/hooks/useSceneStepper';
+import { withBasePath } from '@/lib/assetPath';
 import { AdaptiveAudioEngine, type AudioEngineStatus } from '@/lib/audio/AdaptiveAudioEngine';
 
 export function ChronicleExperience() {
@@ -280,7 +281,7 @@ export function ChronicleExperience() {
               {scene.artworkSrc && (
                 <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
                   <img
-                    src={scene.artworkSrc}
+                    src={withBasePath(scene.artworkSrc)}
                     alt={scene.artworkAlt ?? scene.title}
                     loading="eager"
                     decoding={isFirstInEra ? 'sync' : 'async'}

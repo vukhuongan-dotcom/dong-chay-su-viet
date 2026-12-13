@@ -7,8 +7,14 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-13
+
 ### Added
-- Thay toàn bộ nhạc nền bằng 7 bản Google Lyria độc lập (v1.3.0) (`[FEAT-009]`).
+- Triển khai Dòng Chảy Sử Việt lên GitHub Pages qua GitHub Actions và hỗ trợ subpath basePath (v1.3.1) (`[FEAT-010]`).
+- Tiện ích `withBasePath()` (`src/lib/assetPath.ts`) kết hợp `NEXT_PUBLIC_BASE_PATH` trong `next.config.mjs` cho toàn bộ ảnh nền (`56` cảnh), chân dung (`32` avatar `EntityAvatar`), bản đồ địa hình (`TerritoryEvolutionMap`) và `7` bản nhạc Lyria (`AdaptiveAudioEngine`).
+
+### Changed
+- Đồng bộ `package-lock.json` lên `1.3.1` phục vụ `npm ci` trên GitHub Actions và cập nhật liên kết bản live trong `README.md` (`[FEAT-010]`).
 
 ## [1.3.0] - 2026-12-13
 

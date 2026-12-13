@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Compass } from 'lucide-react';
 import type { MapStageId } from '@/data/works/viet-nam-su-luoc/types';
+import { withBasePath } from '@/lib/assetPath';
 
 interface MapMarker {
   id: string;
@@ -469,7 +470,7 @@ export function TerritoryEvolutionMap({ activeStage }: TerritoryEvolutionMapProp
         <div className="md:col-span-7">
           <div className="relative mx-auto aspect-[3/4] w-full max-w-[360px] md:max-w-[clamp(240px,36dvh,360px)] overflow-hidden rounded-[4px] border border-[var(--border-subtle)] bg-[var(--map-water)]">
             <img
-              src="/images/maps/vietnam-relief-base.png"
+              src={withBasePath('/images/maps/vietnam-relief-base.png')}
               alt="Bản đồ địa hình cổ Việt Nam"
               loading="eager"
               decoding="sync"

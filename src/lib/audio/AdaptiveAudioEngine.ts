@@ -1,5 +1,6 @@
 import audioConfig from '@/data/audio-config.json';
 import type { AudioMood, EraId } from '@/data/works/viet-nam-su-luoc/types';
+import { withBasePath } from '@/lib/assetPath';
 
 export interface AudioEngineStatus {
   isReady: boolean;
@@ -116,7 +117,7 @@ export class AdaptiveAudioEngine {
     if (!this.ctx) {
       throw new Error('AudioContext unavailable');
     }
-    const res = await fetch(url);
+    const res = await fetch(withBasePath(url));
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }

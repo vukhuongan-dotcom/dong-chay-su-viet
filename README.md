@@ -1,10 +1,12 @@
-# Dòng Chảy Sử Việt — Triển Lãm Sử Học Tương Tác Scrollytelling (`v1.0.0`)
+# Dòng Chảy Sử Việt — Triển Lãm Sử Học Tương Tác Scrollytelling (`v1.3.1`)
+
+> 🌐 **Bản trực tuyến (GitHub Pages):** <https://vukhuongan-dotcom.github.io/dong-chay-su-viet/>
 
 Triển lãm sử học tương tác Scrollytelling toàn màn hình `100dvh` (*Editorial Heritage* — Track 2), phủ trọn **100% 53 chương** nguyên tác ***Việt Nam Sử Lược*** của học giả **Trần Trọng Kim** (**56 phân cảnh** xuyên suốt **5 Thời đại**, từ *Lời Tựa* `tr. 3` đến *Tổng Kết* `tr. 237`).
 
 > **Ranh giới sử liệu bất biến:** Toàn bộ trích dẫn, chú thích số chương/trang và mốc sử liệu tuân thủ nguyên văn *Việt Nam Sử Lược* (`tr. 3–237`, đến mốc ~1902), **loại trừ hoàn toàn** phụ lục Niên biểu `1945–1995` của bản số hóa năm 2001 (`tr. 245–252`).
 
-## Kiến trúc & Tính năng chính (`v1.0.0`)
+## Kiến trúc & Tính năng chính (`v1.3.1`)
 
 - **Frontend tĩnh 100% (`Next.js 15 App Router`, `output: 'export'`):** TypeScript + TailwindCSS v4 + Vanilla CSS Tokens tại [`DESIGN.md`](DESIGN.md) (*Giấy Dó* `#FAF7F0` cho Light Mode & *Mực Đêm* `#111318` cho Dark Mode, phông chữ Việt đủ dấu `Newsreader`, `Be Vietnam Pro`, `JetBrains Mono` kèm `tabular-nums`), 0 CDN runtime bên ngoài.
 - **Điều hướng phân tầng 5 Thời đại & Scrollytelling liền mạch (`EraSwitcherBar`, `useSceneStepper`, `RightTimelineRail`):**
@@ -15,8 +17,9 @@ Triển lãm sử học tương tác Scrollytelling toàn màn hình `100dvh` (*
   - **`56/56` tranh khắc gỗ / thủy mặc độc bản** tại `public/images/eras/` (9 tranh `.png` nền tảng + 47 tranh `.webp` `1280×720` tối ưu dung lượng và `loading="lazy"`).
   - **8 mốc Bản đồ Cương vực (`TerritoryEvolutionMap`):** Nền địa hình cổ Việt Nam chuẩn chữ S có Hoàng Sa & Trường Sa (`public/images/maps/vietnam-relief-base.png`) kết hợp Vector SVG qua 8 giai đoạn (`van-lang` → `dai-nam-ba-ky`).
   - **6 Lược đồ Chiến thuật Hình 2 (`BattleTacticalStage`):** Tái dựng 6 đại chiến (`Bạch Đằng 938`, `Như Nguyệt 1077`, `Bạch Đằng 1288`, `Chi Lăng 1427`, `Rạch Gầm – Xoài Mút 1785`, `Ngọc Hồi – Đống Đa 1789`) với bản đồ định vị có Hoàng Sa/Trường Sa, bảng **CHÚ GIẢI** 2 cột và 4 chế độ diễn biến pha.
-  - **Biểu đồ Triều đại tới năm 1902 (`DynastyTimelineChart`) & 30 Hồ sơ Danh nhân (`HISTORICAL_ENTITIES`):** Bao quát 4 nhóm thời kỳ (`Bắc thuộc`, `Tự chủ Thống nhất`, `Nam Bắc Phân tranh`, `Cận kim 1802–1902`) và 30 nhân vật lịch sử có trích dẫn xác thực từ nguyên tác.
-- **Bộ máy Nhạc nền 5 Thời đại Lazy-Decode (`AdaptiveAudioEngine`):** Web Audio API tải/giải mã theo nhu cầu và equal-power crossfade `1,8s` qua 5 bản nhạc chủ đề stereo seamless-loop (`era-1-thuong-co.wav` .. `era-5-can-kim.wav`) cùng `battle-heroic.wav` (`116 BPM`) cho 6 đại chiến qua `src/data/audio-config.json`.
+  - **Biểu đồ Triều đại tới năm 1902 (`DynastyTimelineChart`) & 32 Hồ sơ Danh nhân (`HISTORICAL_ENTITIES`, `EntityAvatar`):** Bao quát 4 nhóm thời kỳ (`Bắc thuộc`, `Tự chủ Thống nhất`, `Nam Bắc Phân tranh`, `Cận kim 1802–1902`) và 32 nhân vật lịch sử kèm chân dung khắc gỗ thủy mặc `.webp` (`512×512`) và trích dẫn xác thực từ nguyên tác.
+- **Bộ máy Nhạc nền 7 Bản Google Lyria Lazy-Decode (`AdaptiveAudioEngine`):** Web Audio API tải/giải mã theo nhu cầu và equal-power crossfade `1,8s` qua `7` bản `.mp3` `44.1 kHz` stereo (`-16 LUFS`, nối vòng `qsin` seamless) gồm `ambient-guong-chung.mp3`, `era-1..5` (`lyria-3.5` `100%` không lời) và `battle-heroic.mp3` (`lyria-3-clip-preview` `118 BPM`) cho 6 đại chiến qua `src/data/audio-config.json`.
+- **Triển khai tĩnh & Subpath CI/CD (`.github/workflows/deploy.yml`):** Hỗ trợ `NEXT_PUBLIC_BASE_PATH` qua `withBasePath()`, tự động build và xuất bản lên GitHub Pages (`out/.nojekyll`) mỗi lần push `main`.
 - **An toàn dữ liệu (`Strict Zero-PHI`):** Không thu thập định danh người dùng hay gửi telemetry; chỉ lưu tiến độ cảnh xem dở cục bộ tại `localStorage`.
 
 ## Quản trị Dự án Chuẩn AG (`Rule v2:R02 §5`, `R45`, `R47`)
