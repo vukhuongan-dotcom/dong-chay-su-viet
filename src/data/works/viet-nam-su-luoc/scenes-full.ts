@@ -20,7 +20,7 @@ export const FULL_SCENES: StoryScene[] = [
     artworkSrc: '/images/eras/hero-dong-chay-su-viet.png',
     artworkAlt: 'Tranh thủy mặc núi non sông Hồng và hoa văn trống đồng Đông Sơn',
     featuredEntityIds: [],
-    audioMood: 'era-1',
+    audioMood: 'ambient',
     citation: {
       part: 'Lời Tựa',
       chapter: 'Tựa',
@@ -1434,7 +1434,7 @@ export const FULL_SCENES: StoryScene[] = [
     artworkSrc: '/images/eras/scene-10-det-lua-su-nam.png',
     artworkAlt: 'Khung cửi cổ dệt dải lụa vàng đồng hóa thành non sông Việt Nam',
     featuredEntityIds: [],
-    audioMood: 'era-5',
+    audioMood: 'ambient',
     citation: {
       part: 'Tổng Kết Nguyên Tác',
       chapter: 'Tổng Kết & 26 Sách Kê Cứu',

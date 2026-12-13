@@ -147,7 +147,7 @@ export function ChronicleExperience() {
     isReady: false,
     isPlaying: false,
     isLoading: false,
-    mood: 'era-1',
+    mood: 'ambient',
     volume: 0.45,
     error: null,
   });

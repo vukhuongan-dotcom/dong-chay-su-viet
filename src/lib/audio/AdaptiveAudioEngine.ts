@@ -41,7 +41,7 @@ export class AdaptiveAudioEngine {
   private hasInitialized = false;
   private isPlaying = false;
   private isLoading = false;
-  private currentMood: AudioMood = 'era-1';
+  private currentMood: AudioMood = 'ambient';
   private volume: number = audioConfig.defaultVolume ?? 0.45;
   private error: string | null = null;
   private listeners = new Set<(status: AudioEngineStatus) => void>();
@@ -148,15 +148,13 @@ export class AdaptiveAudioEngine {
   }
 
   private preloadAdjacentEra(mood: AudioMood): void {
-    const canonical: EraId | null =
-      mood === 'ambient'
-        ? 'era-1'
-        : ERA_SEQUENCE.includes(mood as EraId)
-          ? (mood as EraId)
-          : null;
-    if (!canonical) return;
-    const idx = ERA_SEQUENCE.indexOf(canonical);
-    const nextEra = ERA_SEQUENCE[idx + 1];
+    let nextEra: EraId | undefined;
+    if (mood === 'ambient') {
+      nextEra = 'era-1';
+    } else if (ERA_SEQUENCE.includes(mood as EraId)) {
+      const idx = ERA_SEQUENCE.indexOf(mood as EraId);
+      nextEra = ERA_SEQUENCE[idx + 1];
+    }
     if (!nextEra || !this.ctx) return;
     const nextSrc = this.getTrackMeta(nextEra).src;
     if (this.bufferCache.has(nextSrc) || this.inFlightDecodes.has(nextSrc)) return;

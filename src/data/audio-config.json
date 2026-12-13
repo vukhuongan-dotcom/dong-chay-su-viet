@@ -1,49 +1,50 @@
 {
+  "engine": "Google Lyria 3.5 & Lyria 3 Clip",
   "defaultVolume": 0.45,
   "crossfadeDurationSec": 1.8,
   "crossfadeSeconds": 1.8,
   "tracks": {
     "era-1": {
-      "src": "/audio/era-1-thuong-co.wav",
+      "src": "/audio/era-1-thuong-co.mp3",
       "label": "Âm Vang Trống Đồng Văn Lang",
-      "bpm": 62,
-      "description": "Ngũ cung trống đồng & sáo trúc bình minh (62 BPM)"
+      "bpm": 64,
+      "description": "Google Lyria 3.5 — Trống đồng Đông Sơn, sáo trúc, đàn đá & dàn dây ấm không lời (64 BPM)"
     },
     "era-2": {
-      "src": "/audio/era-2-bac-thuoc.wav",
+      "src": "/audio/era-2-bac-thuoc.mp3",
       "label": "Lửa Ngầm Giao Châu",
-      "bpm": 54,
-      "description": "Đàn bầu thang âm Oán & nhịp trống trầm (54 BPM)"
+      "bpm": 56,
+      "description": "Google Lyria 3.5 — Đàn bầu thang âm Oán, đàn nhị, trống trầm & cello không lời (56 BPM)"
     },
     "era-3": {
-      "src": "/audio/era-3-tu-chu.wav",
+      "src": "/audio/era-3-tu-chu.mp3",
       "label": "Hào Khí Đại Việt",
-      "bpm": 72,
-      "description": "Nhã nhạc Thăng Long đàn tranh & chuông đồng (72 BPM)"
+      "bpm": 74,
+      "description": "Google Lyria 3.5 — Đàn tranh 16 dây, Nhã nhạc cung đình, chuông đồng & dàn dây rạng rỡ không lời (74 BPM)"
     },
     "era-4": {
-      "src": "/audio/era-4-phan-tranh.wav",
+      "src": "/audio/era-4-phan-tranh.mp3",
       "label": "Sóng Nước Mở Cõi",
       "bpm": 78,
-      "description": "Điệu Nam hành đàn nguyệt & sóng nước phương Nam (78 BPM)"
+      "description": "Google Lyria 3.5 — Đàn nguyệt, sáo trúc điệu Nam hành & dàn dây mở rộng không lời (78 BPM)"
     },
     "era-5": {
-      "src": "/audio/era-5-can-kim.wav",
+      "src": "/audio/era-5-can-kim.mp3",
       "label": "Trầm Tư Cố Đô & Chí Tự Cường",
-      "bpm": 58,
-      "description": "Cổ cầm Huế trầm lắng chuyển hợp âm sáng (58 BPM)"
+      "bpm": 60,
+      "description": "Google Lyria 3.5 — Cổ cầm, đàn nhị cố đô Huế chuyển hợp âm dàn dây kiên cường không lời (60 BPM)"
     },
     "battle": {
-      "src": "/audio/battle-heroic.wav",
+      "src": "/audio/battle-heroic.mp3",
       "label": "Trống Trận Hào Hùng",
-      "bpm": 116,
-      "description": "Nhịp trống trận & chiêng đồng (116 BPM)"
+      "bpm": 118,
+      "description": "Google Lyria 3 Clip — Sử thi điện ảnh hiện đại, trống trận & chiêng đồng Á Đông không ca từ (118 BPM)"
     },
     "ambient": {
-      "src": "/audio/era-1-thuong-co.wav",
-      "label": "Âm Vang Trống Đồng Văn Lang",
-      "bpm": 62,
-      "description": "Ngũ cung trống đồng & sáo trúc bình minh (62 BPM)"
+      "src": "/audio/ambient-guong-chung.mp3",
+      "label": "Gương Chung Cổ Sử",
+      "bpm": 60,
+      "description": "Google Lyria 3.5 — Đàn bầu mộc, sáo trúc khoan thai & dàn dây điện ảnh trầm ấm không lời (60 BPM)"
     }
   }
 }

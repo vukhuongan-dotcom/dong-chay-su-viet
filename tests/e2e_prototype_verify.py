@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
+import json
 import os
+import pathlib
 import sys
 from playwright.sync_api import sync_playwright
 
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = os.environ.get("DCSV_URL", "http://127.0.0.1:3088")
 
 ERA_SCENE_COUNTS = {
@@ -56,7 +59,7 @@ def main() -> None:
         page.get_by_test_id("era-tab-era-1").click()
         page.wait_for_timeout(350)
         assert page.get_by_test_id("right-timeline-rail").is_visible()
-        assert page.get_attribute("html", "data-audio-mood") == "era-1"
+        assert page.get_attribute("html", "data-audio-mood") == "ambient"
 
         # 2. Wheel 1-step scroll: scene-01 -> scene-02
         page.mouse.move(500, 450)
@@ -64,6 +67,7 @@ def main() -> None:
         page.wait_for_timeout(800)
         after_wheel = page.evaluate("() => window.localStorage.getItem('dcsv_last_scene_v1')")
         assert after_wheel == "scene-02", f"Expected 1-step wheel to land on scene-02, got {after_wheel}"
+        assert page.get_attribute("html", "data-audio-mood") == "era-1"
 
         # 3. Cross-Era stepping (Era 1 last scene-06 -> Era 2 scene-07 via timeline-next-btn / ArrowDown)
         page.get_by_test_id("timeline-dot-scene-06").click()
@@ -341,6 +345,31 @@ def main() -> None:
         )
         assert qt_drawer_img, "Quang Trung drawer avatar failed to load"
         av_page.get_by_test_id("entity-drawer-close").click()
+
+        # 11e. Verify 7 Lyria MP3 tracks HTTP 200, scene-56 ambient mood & audio playback toggle (FEAT-009)
+        audio_cfg = json.loads((ROOT / "src/data/audio-config.json").read_text(encoding="utf-8"))
+        for mood_key in ("ambient", "era-1", "era-2", "era-3", "era-4", "era-5", "battle"):
+            src_rel = audio_cfg["tracks"][mood_key]["src"]
+            assert src_rel.endswith(".mp3"), f"Expected .mp3 track for {mood_key}, got {src_rel}"
+            resp = av_page.request.get(f"{URL}{src_rel}")
+            assert resp.status == 200, f"GET {src_rel} returned {resp.status}"
+            ctype = resp.headers.get("content-type", "")
+            assert "audio/mpeg" in ctype, f"Unexpected content-type for {src_rel}: {ctype}"
+
+        av_page.get_by_test_id("era-tab-era-5").click()
+        av_page.wait_for_timeout(2500)
+        av_page.get_by_test_id("timeline-dot-scene-56").click()
+        av_page.wait_for_timeout(750)
+        assert av_page.get_attribute("html", "data-audio-mood") == "ambient", "scene-56 should use ambient mood"
+
+        audio_btn = av_page.get_by_test_id("audio-toggle-btn")
+        assert audio_btn.is_visible()
+        audio_btn.click()
+        av_page.wait_for_timeout(900)
+        audio_state = av_page.get_attribute("html", "data-audio-state")
+        assert audio_state in ("playing", "loading"), f"Unexpected audio state after toggle: {audio_state}"
+        audio_btn.click()
+        av_page.wait_for_timeout(200)
         av_ctx.close()
 
         # 12. Mobile 390x844 DPR=2 Skia ceiling check on longest Era (Era V: 17 scenes)
@@ -366,9 +395,9 @@ def main() -> None:
     assert not page_errors, f"Page errors: {page_errors}"
 
     print(
-        f"E2E_V100_VERIFY_PASS: 5 Eras (56 scenes), cross-Era stepping, 6 audio moods, "
+        f"E2E_V100_VERIFY_PASS: 5 Eras (56 scenes), cross-Era stepping, 7 Lyria MP3 tracks, "
         f"TOC diacritic-insensitive search, 8 map stages, 6 Hinh-2 battles, 1902 dynasty chart, "
-        f"30 entities, mobile Era V height {physical_h}px < 16384px, Light/Dark all verified."
+        f"32 entities, mobile Era V height {physical_h}px < 16384px, Light/Dark all verified."
     )
 
 

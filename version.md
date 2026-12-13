@@ -8,7 +8,15 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 ## [Unreleased]
 
 ### Added
-- Thiết kế 32 avatar chân dung khắc gỗ thủy mặc thuần Việt và tab Danh nhân trong Mục lục (`[FEAT-008]`).
+- Thay toàn bộ nhạc nền bằng 7 bản Google Lyria độc lập (v1.3.0) (`[FEAT-009]`).
+
+## [1.3.0] - 2026-12-13
+
+### Changed
+- Thay thế toàn bộ nhạc nền tổng hợp bằng **7 bản nhạc độc lập sáng tác từ Google Lyria** qua `gemini-api music` (`44.1 kHz` stereo `192 kbps` MP3, chuẩn hóa `-16 LUFS` 2 lượt và nối vòng lặp `qsin` seamless) ([FEAT-009]):
+  - **6 bản `lyria-3.5` khí nhạc dân tộc Việt Nam + dàn dây điện ảnh (`100%` không lời):** `ambient-guong-chung.mp3` (*Gương Chung Cổ Sử* cho `scene-01` *Lời Tựa* & `scene-56` *Tổng Kết*) và 5 bản riêng cho 5 Thời đại (`era-1-thuong-co.mp3`, `era-2-bac-thuoc.mp3`, `era-3-tu-chu.mp3`, `era-4-phan-tranh.mp3`, `era-5-can-kim.mp3`).
+  - **1 bản `lyria-3-clip-preview` sử thi điện ảnh hiện đại:** `battle-heroic.mp3` (*Trống Trận Hào Hùng*) cho 6 Đại chiến.
+  - Kiểm định không ca từ bằng `gemini-api analyze`, cách ly an toàn `7` tệp `.wav` cũ vào thư mục cách ly theo `Rule v2:R15 Zero-RM`, cập nhật `AdaptiveAudioEngine` (`mood` khởi đầu `'ambient'` & nạp trước `'era-1'`), `test_historical_integrity.py`, và `e2e_prototype_verify.py`.
 
 ## [1.2.0] - 2026-12-13
 

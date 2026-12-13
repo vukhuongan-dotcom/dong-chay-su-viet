@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
-import wave
+import subprocess
 import fitz
 import numpy as np
 import yaml
@@ -23,6 +23,7 @@ EXPECTED_ERAS = {
 }
 
 BATTLE_SCENE_INDICES = {11, 16, 20, 26, 35, 38}
+AMBIENT_SCENE_INDICES = {1, 56}
 
 EXPECTED_MAP_STAGES = {
     "van-lang",
@@ -181,7 +182,12 @@ def test_full_56_scenes_53_chapters_and_verbatim_quotes_in_pdf_scope() -> None:
         assert era_id in EXPECTED_ERAS, f"Invalid eraId {era_id} on {sid}"
         assert idx in EXPECTED_ERAS[era_id], f"Scene {idx} placed in wrong era {era_id}"
 
-        expected_mood = "battle" if idx in BATTLE_SCENE_INDICES else era_id
+        if idx in BATTLE_SCENE_INDICES:
+            expected_mood = "battle"
+        elif idx in AMBIENT_SCENE_INDICES:
+            expected_mood = "ambient"
+        else:
+            expected_mood = era_id
         assert mood == expected_mood, f"Scene {sid} audioMood={mood}, expected {expected_mood}"
         if idx == 56:
             assert vmode == "epilogue", f"Scene 56 visualMode must be 'epilogue', got {vmode}"
@@ -237,25 +243,51 @@ def test_artworks_56_unique_and_valid_on_disk() -> None:
     assert relief_map.exists() and relief_map.stat().st_size > 30_000, f"Invalid relief map {relief_map}"
 
 
-def test_audio_assets_6_valid_wavs() -> None:
+def test_audio_assets_7_valid_lyria_mp3s() -> None:
+    assert not list((ROOT / "public/audio").glob("*.wav")), "Old WAV files must be quarantined (Rule v2:R15)"
     cfg = json.loads((ROOT / "src/data/audio-config.json").read_text(encoding="utf-8"))
     for key in ("era-1", "era-2", "era-3", "era-4", "era-5", "battle", "ambient"):
         assert key in cfg["tracks"], f"Missing audio track key {key}"
         rel = cfg["tracks"][key]["src"].lstrip("/")
-        wav_path = ROOT / "public" / rel
-        assert wav_path.exists(), f"Missing audio {wav_path}"
-        with wave.open(str(wav_path), "rb") as wf:
-            assert wf.getnchannels() == 2, f"{wav_path} must be stereo"
-            sr = wf.getframerate()
-            frames = wf.getnframes()
-            dur = frames / sr
-            assert dur >= 14.0, f"Audio {wav_path} too short: {dur:.2f}s"
-            raw = np.frombuffer(wf.readframes(min(frames, sr * 5)), dtype=np.int16).astype(np.float64) / 32768.0
-            rms = float(np.sqrt(np.mean(raw ** 2)))
-            assert rms > 0.01, f"Audio {wav_path} appears silent (RMS={rms:.5f})"
+        mp3_path = ROOT / "public" / rel
+        assert mp3_path.suffix == ".mp3", f"Expected MP3 asset for {key}, got {mp3_path}"
+        assert mp3_path.exists(), f"Missing audio {mp3_path}"
 
-    unique_six = {cfg["tracks"][k]["src"] for k in ("era-1", "era-2", "era-3", "era-4", "era-5", "battle")}
-    assert len(unique_six) == 6, "Expected 6 distinct WAV files for era-1..5 and battle"
+        probe = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "stream=codec_name,sample_rate,channels:format=duration",
+                "-of",
+                "json",
+                str(mp3_path),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        info = json.loads(probe.stdout)
+        stream = info["streams"][0]
+        dur = float(info["format"]["duration"])
+        assert stream["codec_name"] == "mp3", f"{mp3_path} codec mismatch: {stream['codec_name']}"
+        assert int(stream["sample_rate"]) == 44100, f"{mp3_path} sample_rate != 44100"
+        assert int(stream["channels"]) == 2, f"{mp3_path} must be stereo"
+        min_dur = 20.0 if key == "battle" else 45.0
+        assert dur >= min_dur, f"Audio {mp3_path} too short: {dur:.2f}s (< {min_dur}s)"
+
+        pcm_proc = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(mp3_path), "-t", "15", "-f", "f32le", "-acodec", "pcm_f32le", "-"],
+            capture_output=True,
+            check=True,
+        )
+        samples = np.frombuffer(pcm_proc.stdout, dtype=np.float32)
+        rms = float(np.sqrt(np.mean(samples.astype(np.float64) ** 2)))
+        assert rms > 0.02, f"Audio {mp3_path} RMS too low ({rms:.5f})"
+
+    unique_seven = {cfg["tracks"][k]["src"] for k in ("era-1", "era-2", "era-3", "era-4", "era-5", "battle", "ambient")}
+    assert len(unique_seven) == 7, "Expected 7 distinct Lyria MP3 files for era-1..5, battle, and ambient"
 
 
 def test_entities_30_dynasties_to_1902_and_6_battles() -> None:
