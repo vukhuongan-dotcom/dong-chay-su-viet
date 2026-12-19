@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   ArrowDown,
   ArrowRight,
@@ -27,6 +28,11 @@ import { useActiveScene } from '@/hooks/useActiveScene';
 import { type EraTransitionEvent, useSceneStepper } from '@/hooks/useSceneStepper';
 import { withBasePath } from '@/lib/assetPath';
 import { AdaptiveAudioEngine, type AudioEngineStatus } from '@/lib/audio/AdaptiveAudioEngine';
+import {
+  runThemeViewTransition,
+  type ThemeMode,
+  updateMetaThemeColor,
+} from '@/lib/themeTransition';
 
 export function ChronicleExperience() {
   const {
@@ -41,6 +47,7 @@ export function ChronicleExperience() {
   } = useActiveScene(FULL_SCENES);
 
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [themeSpinTick, setThemeSpinTick] = useState(0);
   const [selectedEntity, setSelectedEntity] = useState<HistoricalEntity | null>(null);
   const [tocOpen, setTocOpen] = useState(false);
   const [bibOpen, setBibOpen] = useState(false);
@@ -234,6 +241,7 @@ export function ChronicleExperience() {
       const current = document.documentElement.getAttribute('data-theme');
       if (current === 'dark' || current === 'light') {
         setTheme(current);
+        updateMetaThemeColor(current);
       }
     };
     syncTheme();
@@ -245,12 +253,20 @@ export function ChronicleExperience() {
     return () => observer.disconnect();
   }, []);
 
-  const handleToggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
-    setTheme(next);
-    if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('data-theme', next);
-    }
+  const handleToggleTheme = (triggerEl?: HTMLElement | null) => {
+    runThemeViewTransition({
+      triggerEl,
+      applyDomAndReact: (next: ThemeMode, animateIcon: boolean) => {
+        flushSync(() => {
+          setTheme(next);
+          if (animateIcon) {
+            setThemeSpinTick((n) => n + 1);
+          } else {
+            setThemeSpinTick(0);
+          }
+        });
+      },
+    });
   };
 
   useEffect(() => {
@@ -292,6 +308,7 @@ export function ChronicleExperience() {
         activeScene={activeScene}
         entities={HISTORICAL_ENTITIES}
         theme={theme}
+        themeSpinTick={themeSpinTick}
         onToggleTheme={handleToggleTheme}
         audioStatus={audioStatus}
         onToggleAudio={() => {

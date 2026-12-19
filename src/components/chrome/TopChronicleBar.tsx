@@ -34,7 +34,8 @@ interface TopChronicleBarProps {
   activeScene: StoryScene;
   entities: Record<string, HistoricalEntity>;
   theme: 'light' | 'dark';
-  onToggleTheme: () => void;
+  themeSpinTick: number;
+  onToggleTheme: (triggerEl?: HTMLElement | null) => void;
   audioStatus: AudioEngineStatus;
   onToggleAudio: () => void;
   onVolumeChange: (val: number) => void;
@@ -62,6 +63,7 @@ export function TopChronicleBar({
   activeScene,
   entities,
   theme,
+  themeSpinTick,
   onToggleTheme,
   audioStatus,
   onToggleAudio,
@@ -252,15 +254,27 @@ export function TopChronicleBar({
 
             <button
               type="button"
-              onClick={onToggleTheme}
+              onClick={(e) => onToggleTheme(e.currentTarget)}
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-cinnabar)]"
+              aria-pressed={theme === 'dark'}
               aria-label={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+              title={theme === 'dark' ? 'Giao diện Sáng' : 'Giao diện Tối'}
               data-testid="theme-toggle-btn"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-[var(--accent-bronze)]" strokeWidth={1.5} />
+                <Sun
+                  key={`sun-${themeSpinTick}`}
+                  className={`h-4 w-4 text-[var(--accent-bronze)]${themeSpinTick > 0 ? ' theme-icon-spin' : ''}`}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               ) : (
-                <Moon className="h-4 w-4 text-[var(--ink-primary)]" strokeWidth={1.5} />
+                <Moon
+                  key={`moon-${themeSpinTick}`}
+                  className={`h-4 w-4 text-[var(--ink-primary)]${themeSpinTick > 0 ? ' theme-icon-spin' : ''}`}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               )}
             </button>
 

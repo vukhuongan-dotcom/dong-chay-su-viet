@@ -374,3 +374,18 @@ def test_avatars_32_unique_and_valid_on_disk() -> None:
             assert im2.size == (512, 512), f"Avatar {p} must be 512x512, got {im2.size}"
 
     assert len(set(avatar_paths)) == 32, "Duplicate avatarSrc paths detected"
+
+
+def test_theme_view_transition_css_contract() -> None:
+    css = (ROOT / "src/app/globals.css").read_text(encoding="utf-8")
+    assert "html.theme-vt-active::view-transition-new(root)" in css
+    assert "750ms" in css
+    assert "cubic-bezier(0.4, 0, 0.2, 1)" in css
+    assert "clip-path: circle(" in css
+    assert "--theme-vt-x" in css and "--theme-vt-y" in css and "--theme-vt-r" in css
+    assert ".theme-icon-spin" in css
+    assert "420ms" in css
+    assert "pointer-events: none" in css
+    reduced_blocks = re.findall(r"@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)", css)
+    assert len(reduced_blocks) == 1, f"Expected exactly 1 prefers-reduced-motion block, got {len(reduced_blocks)}"
+

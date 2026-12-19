@@ -214,14 +214,81 @@ def main() -> None:
         page.wait_for_timeout(300)
         assert page.get_by_test_id("resume-saved-btn").is_visible()
 
-        # 11. Verify Light <-> Dark theme toggle
+        # 11. Verify Light <-> Dark circular View Transitions theme toggle (FEAT-016)
+        theme_btn = page.get_by_test_id("theme-toggle-btn")
         assert page.get_attribute("html", "data-theme") == "light"
-        page.get_by_test_id("theme-toggle-btn").click()
-        page.wait_for_timeout(200)
+        assert theme_btn.get_attribute("aria-pressed") == "false"
+        assert page.locator('meta[name="theme-color"]').get_attribute("content") == "#FAF7F0"
+        assert page.locator('[data-testid="theme-toggle-btn"] svg.theme-icon-spin').count() == 0
+
+        btn_box = theme_btn.bounding_box()
+        assert btn_box is not None, "Missing bounding box for theme-toggle-btn"
+        cx = btn_box["x"] + btn_box["width"] / 2.0
+        cy = btn_box["y"] + btn_box["height"] / 2.0
+        vw_vh = page.evaluate("() => ({ w: window.innerWidth, h: window.innerHeight })")
+        expected_r = (max(cx, vw_vh["w"] - cx) ** 2 + max(cy, vw_vh["h"] - cy) ** 2) ** 0.5
+
+        theme_btn.click()
+        page.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'dark'", timeout=2500)
+        page.wait_for_function("() => !document.documentElement.classList.contains('theme-vt-active')", timeout=2500)
+
+        vt_vars = page.evaluate(
+            """() => {
+                const st = document.documentElement.style;
+                return {
+                    x: parseFloat(st.getPropertyValue('--theme-vt-x')),
+                    y: parseFloat(st.getPropertyValue('--theme-vt-y')),
+                    r: parseFloat(st.getPropertyValue('--theme-vt-r')),
+                    hasSpin: Boolean(document.querySelector('[data-testid="theme-toggle-btn"] svg.theme-icon-spin')),
+                    saved: window.localStorage.getItem('dcsv_theme_v1'),
+                    meta: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+                };
+            }"""
+        )
+        assert abs(vt_vars["x"] - cx) <= 2.0, f"--theme-vt-x mismatch: {vt_vars['x']} vs {cx}"
+        assert abs(vt_vars["y"] - cy) <= 2.0, f"--theme-vt-y mismatch: {vt_vars['y']} vs {cy}"
+        assert vt_vars["r"] >= expected_r - 2.0, f"--theme-vt-r too small: {vt_vars['r']} vs {expected_r}"
+        assert vt_vars["hasSpin"] is True, "Expected .theme-icon-spin after theme toggle"
+        assert theme_btn.get_attribute("aria-pressed") == "true"
+        assert vt_vars["saved"] == "dark"
+        assert vt_vars["meta"] == "#111318"
+
+        # Verify theme persists across reload without flashing
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(350)
         assert page.get_attribute("html", "data-theme") == "dark"
-        page.get_by_test_id("theme-toggle-btn").click()
-        page.wait_for_timeout(200)
-        assert page.get_attribute("html", "data-theme") == "light"
+        reload_metas = page.evaluate(
+            "() => Array.from(document.querySelectorAll('meta[name=\"theme-color\"]')).map(m => m.getAttribute('content'))"
+        )
+        assert reload_metas and all(c == "#111318" for c in reload_metas), f"Unexpected meta theme-color after reload: {reload_metas}"
+
+        # Verify rapid multi-click safety (dark -> light -> dark -> light)
+        theme_btn = page.get_by_test_id("theme-toggle-btn")
+        theme_btn.click()
+        page.wait_for_timeout(120)
+        theme_btn.click()
+        page.wait_for_timeout(120)
+        theme_btn.click()
+        page.wait_for_function("() => !document.documentElement.classList.contains('theme-vt-active')", timeout=3000)
+
+        after_rapid = page.evaluate(
+            """() => ({
+                theme: document.documentElement.getAttribute('data-theme'),
+                activeClass: document.documentElement.classList.contains('theme-vt-active'),
+                saved: window.localStorage.getItem('dcsv_theme_v1'),
+                metas: Array.from(document.querySelectorAll('meta[name="theme-color"]')).map(m => m.getAttribute('content')),
+            })"""
+        )
+        assert after_rapid["theme"] == "light", f"Rapid click settled wrong theme: {after_rapid}"
+        assert after_rapid["activeClass"] is False, "theme-vt-active stayed stuck after rapid click"
+        assert after_rapid["saved"] == "light"
+        assert after_rapid["metas"] and all(c == "#FAF7F0" for c in after_rapid["metas"]), f"Unexpected metas after rapid click: {after_rapid}"
+
+        page.get_by_test_id("era-tab-era-1").click()
+        page.wait_for_timeout(250)
+        if page.locator('[data-testid="era-flip-continue-btn"]').count() == 1:
+            page.get_by_test_id("era-flip-continue-btn").click()
+            page.wait_for_timeout(1150)
 
         # 11b. Verify all 56 scenes fit desktop 1440x900 viewport below 120px header (BUG-005)
         checked_scenes = set()
@@ -341,6 +408,30 @@ def main() -> None:
         rm_page.wait_for_timeout(150)
         assert rm_page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Reduced motion should skip page-flip overlay"
         assert rm_page.get_attribute("main", "data-active-era") == "era-2"
+
+        rm_page.evaluate(
+            """() => {
+                window.__vtCalls = 0;
+                const orig = document.startViewTransition;
+                if (typeof orig === 'function') {
+                    document.startViewTransition = function(...args) {
+                        window.__vtCalls += 1;
+                        return orig.apply(this, args);
+                    };
+                }
+            }"""
+        )
+        rm_theme_btn = rm_page.get_by_test_id("theme-toggle-btn")
+        rm_theme_btn.click()
+        rm_page.wait_for_timeout(150)
+        assert rm_page.get_attribute("html", "data-theme") == "dark"
+        assert rm_page.evaluate("() => window.__vtCalls") == 0, "Reduced motion must bypass startViewTransition"
+        assert rm_page.evaluate("() => document.documentElement.classList.contains('theme-vt-active')") is False
+        assert rm_page.locator('[data-testid="theme-toggle-btn"] svg.theme-icon-spin').count() == 0
+        rm_theme_btn.click()
+        rm_page.wait_for_timeout(150)
+        assert rm_page.get_attribute("html", "data-theme") == "light"
+        assert rm_page.evaluate("() => window.__vtCalls") == 0
         rm_ctx.close()
 
         # 11d. Verify 32 historical entity avatars & TOC Danh nhan tab (FEAT-008)

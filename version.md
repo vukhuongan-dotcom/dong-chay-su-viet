@@ -7,7 +7,12 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-19
+
 ### Added
+- Áp dụng hiệu ứng đổi giao diện Sáng/Tối lan tròn 750ms qua View Transitions API chuẩn PTDTT Web (v1.4.2) (`[FEAT-016]`).
+  - Bổ sung module `src/lib/themeTransition.ts` quản lý tọa độ tâm nút (`--theme-vt-x`, `--theme-vt-y`, `--theme-vt-r`), an toàn click kép liên tiếp (`skipTransition()`), đồng bộ React 19 bằng `flushSync`, tự rơi về chuyển tức thì khi thiếu API hoặc bật `prefers-reduced-motion: reduce`.
+  - Lưu lựa chọn giao diện `dcsv_theme_v1` trong `localStorage`, khôi phục trước lần vẽ đầu tiên tại `layout.tsx` (chống chớp sáng) và đồng bộ `meta[name="theme-color"]` (`#FAF7F0` / `#111318`).
 - Lưu quy tắc chỉ xem trên GitHub Pages, không mở bản local trong AGENTS.md (`[FEAT-015]`).
 
 ## [1.4.1] - 2026-12-13
