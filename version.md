@@ -7,6 +7,16 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-19
+
+### Added
+- 1.5.0 (`[FEAT-017]`).
+  - **Hiệu năng & Đa phương tiện:** Chuyển toàn bộ `10` PNG cũ sang WebP (`vietnam-relief-base.webp`, `hero-dong-chay-su-viet.webp`...), bổ sung `56` ảnh mobile `eras-768/*.webp` (`srcSet`/`sizes`), `32` ảnh `avatars-thumb/*.webp` (`256×256`), nén `6` MP3 Lyria sang `128 kbps` + LRU `2` `AudioBuffer`, cách ly nguyên bản cũ theo `Rule v2:R15 Zero-RM`; bổ sung `icon.svg` + `favicon.ico`, skip-link, preload Hero và dọn `6` tệp font WOFF2 Cyrillic/Greek không dùng.
+  - **Mỹ thuật & Minh họa:** Vẽ mới `4` tranh chuẩn sử học & đồng bộ thủy mặc (`S16` rồng thời Lý không sừng, `S17` Văn Miếu – Quốc Tử Giám, `S20` Bạch Đằng 1288 thủy triều rút, `S42` Ngọ Môn 1838 Đại Nam), chỉnh mũ & nền `2` avatar (`Đinh Tiên Hoàng`, `Lê Thái Tổ`), color-grade `5` tranh đậm + `S01` và đồng bộ nền giấy ấm `#F3EDE0` cho `32` avatar; sửa `artworkAlt` của `scene-27` và điền `artworkFocus` `56/56` cảnh.
+  - **Thẩm mỹ & A11y WCAG 2.1 AA:** Đổi Light `--accent-bronze` sang `#835E24` (`5.01:1`), Dark `--accent-cinnabar` sang `#EE7A5C` (`6.70:1`), scrim gradient `90°` ấm, header đục; nâng cỡ chữ di động lên `15px/1.6`, `text-wrap: balance/pretty`, `@media (pointer: coarse)` `.touch-target-44`; thêm hook `useDialogFocus` (focus trap & trả focus cho `3/3` hộp thoại), `<h1 class="sr-only">` xuyên suốt 5 Thời đại, `aria-live="polite"`, `document.title` động, `<figure>/<figcaption>`, APG `tablist`/`tab`/`tabpanel` đầy đủ phím `←/→/Home/End`.
+  - **UX, Điều hướng & Trực quan hóa dữ liệu:** Deep-link `#scene-XX` + `pushState`/`popstate`; chỉ khóa cuộn 1 nấc từ `>=1024px` kèm kiểm tra hình học chống nhảy đáy ở `1280×720` & zoom `150%`; sửa kẹt bìa lật ngược `backward` + tránh đè `RightTimelineRail`; đổi tab mobile `"Thông tin Nhạc nền"` → `"Tranh & Tư liệu"` có icon; ghim nút `×` trên `EntityDetailDrawer` `max-h-[88dvh]` + chip nhảy cảnh; tách `CHÚ GIẢI` lược đồ ra HTML `12px`, phóng inset Hoàng Sa–Trường Sa `1.46×`, pill bản đồ 1 hàng mobile, `<clipPath>` bờ biển, `asOfYear`, `glossary` từ cổ, `DynastyTimelineChart` khớp `4/4` cảnh & thống nhất Nhà Lý `1009–1225` (`216 năm`).
+  - **Âm thanh:** Hiện `isLoading`/`error` kèm reset `isPlaying` & nút `"Thử lại"`, hỗ trợ iOS `interrupted` + `visibilitychange`, lưu `dcsv_audio_prefs_v1`, tách `sfxEnabled` cho tiếng lật giấy và tích hợp `navigator.mediaSession`.
+
 ## [1.4.2] - 2026-12-19
 
 ### Added

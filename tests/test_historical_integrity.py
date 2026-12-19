@@ -126,7 +126,7 @@ def test_design_md_frontmatter_valid() -> None:
     assert "colors" in fm and "typography" in fm
     for key in ("bg-canvas", "bg-surface", "ink-primary", "accent-cinnabar", "accent-bronze", "tactic-enemy", "tactic-river"):
         assert key in fm["colors"]
-    for scale in ("display", "sans", "mono"):
+    for scale in ("display", "sans"):
         assert isinstance(fm["typography"][scale], dict)
         assert "fontFamily" in fm["typography"][scale]
 
@@ -239,8 +239,16 @@ def test_artworks_56_unique_and_valid_on_disk() -> None:
             w, h = im2.size
             assert w >= 800 and h >= 450, f"Artwork {p} resolution too small: {w}x{h}"
 
-    relief_map = ROOT / "public/images/maps/vietnam-relief-base.png"
+    relief_map = ROOT / "public/images/maps/vietnam-relief-base.webp"
     assert relief_map.exists() and relief_map.stat().st_size > 30_000, f"Invalid relief map {relief_map}"
+    assert not list((ROOT / "public/images").rglob("*.png")), "All legacy PNGs must be converted to WebP and quarantined (Zero-RM)"
+    eras_768 = list((ROOT / "public/images/eras-768").glob("*.webp"))
+    assert len(eras_768) == 56, f"Expected 56 mobile 768w WebP artworks, got {len(eras_768)}"
+    thumbs = list((ROOT / "public/images/avatars-thumb").glob("*.webp"))
+    assert len(thumbs) == 32, f"Expected 32 avatar thumbs, got {len(thumbs)}"
+    for tp in thumbs:
+        with Image.open(tp) as im:
+            assert im.format == "WEBP" and im.size == (256, 256), f"Thumb {tp} must be 256x256 WEBP"
 
 
 def test_audio_assets_7_valid_lyria_mp3s() -> None:
@@ -379,7 +387,7 @@ def test_avatars_32_unique_and_valid_on_disk() -> None:
 def test_theme_view_transition_css_contract() -> None:
     css = (ROOT / "src/app/globals.css").read_text(encoding="utf-8")
     assert "html.theme-vt-active::view-transition-new(root)" in css
-    assert "750ms" in css
+    assert "520ms" in css
     assert "cubic-bezier(0.4, 0, 0.2, 1)" in css
     assert "clip-path: circle(" in css
     assert "--theme-vt-x" in css and "--theme-vt-y" in css and "--theme-vt-r" in css
@@ -388,4 +396,16 @@ def test_theme_view_transition_css_contract() -> None:
     assert "pointer-events: none" in css
     reduced_blocks = re.findall(r"@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)", css)
     assert len(reduced_blocks) == 1, f"Expected exactly 1 prefers-reduced-motion block, got {len(reduced_blocks)}"
+    # Verify Light --accent-bronze meets WCAG AA >= 4.5:1 against --bg-surface (#F3EDE0)
+    def _lum(hex_c: str) -> float:
+        h = hex_c.lstrip("#")
+        rgb = [int(h[i:i+2], 16) / 255.0 for i in (0, 2, 4)]
+        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    m_br = re.search(r"--accent-bronze:\s*(#[0-9A-Fa-f]{6})", css)
+    m_sf = re.search(r"--bg-surface:\s*(#[0-9A-Fa-f]{6})", css)
+    assert m_br and m_sf
+    l1, l2 = _lum(m_br.group(1)), _lum(m_sf.group(1))
+    ratio = (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+    assert ratio >= 4.5, f"Light --accent-bronze ({m_br.group(1)}) contrast on {m_sf.group(1)} is {ratio:.2f}:1 (< 4.5:1)"
 

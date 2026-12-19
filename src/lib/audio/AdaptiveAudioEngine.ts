@@ -1,6 +1,9 @@
 import audioConfig from '@/data/audio-config.json';
-import type { AudioMood, EraId } from '@/data/works/viet-nam-su-luoc/types';
+import type { AudioMood } from '@/data/works/viet-nam-su-luoc/types';
 import { withBasePath } from '@/lib/assetPath';
+
+export const AUDIO_PREFS_STORAGE_KEY = 'dcsv_audio_prefs_v1';
+const MAX_BUFFER_CACHE_ENTRIES = 2;
 
 export interface AudioEngineStatus {
   isReady: boolean;
@@ -9,6 +12,12 @@ export interface AudioEngineStatus {
   mood: AudioMood;
   volume: number;
   error: string | null;
+  sfxEnabled?: boolean;
+}
+
+interface AudioPrefs {
+  volume?: number;
+  sfxEnabled?: boolean;
 }
 
 interface AudioTrackMeta {
@@ -27,11 +36,11 @@ interface AudioDeck {
 }
 
 const CURVE_STEPS = 64;
-const ERA_SEQUENCE: EraId[] = ['era-1', 'era-2', 'era-3', 'era-4', 'era-5'];
 
 export class AdaptiveAudioEngine {
   private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
+  private musicGain: GainNode | null = null;
+  private sfxGain: GainNode | null = null;
   private bufferCache = new Map<string, AudioBuffer>();
   private inFlightDecodes = new Map<string, Promise<AudioBuffer>>();
   private activeDeck: AudioDeck | null = null;
@@ -44,8 +53,126 @@ export class AdaptiveAudioEngine {
   private isLoading = false;
   private currentMood: AudioMood = 'ambient';
   private volume: number = audioConfig.defaultVolume ?? 0.45;
+  private sfxEnabled = true;
   private error: string | null = null;
   private listeners = new Set<(status: AudioEngineStatus) => void>();
+
+  private pausedByVisibility = false;
+  private wasPlayingBeforeInterrupt = false;
+  private suspendTimer: ReturnType<typeof setTimeout> | null = null;
+  private lifecycleBound = false;
+
+  constructor() {
+    this.loadPrefs();
+    this.bindLifecycleListeners();
+  }
+
+  private loadPrefs(): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = window.localStorage.getItem(AUDIO_PREFS_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as AudioPrefs;
+      if (typeof parsed.volume === 'number' && Number.isFinite(parsed.volume)) {
+        this.volume = Math.max(0, Math.min(1, parsed.volume));
+      }
+      if (typeof parsed.sfxEnabled === 'boolean') {
+        this.sfxEnabled = parsed.sfxEnabled;
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }
+
+  private savePrefs(): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const payload: AudioPrefs = {
+        volume: Math.round(this.volume * 100) / 100,
+        sfxEnabled: this.sfxEnabled,
+      };
+      window.localStorage.setItem(AUDIO_PREFS_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage write errors
+    }
+  }
+
+  private handleVisibilityChange = (): void => {
+    if (typeof document === 'undefined' || !this.ctx || !this.musicGain) return;
+    if (document.hidden) {
+      if (this.isPlaying) {
+        this.pausedByVisibility = true;
+        this.clearSuspendTimer();
+        const now = this.ctx.currentTime;
+        this.musicGain.gain.cancelScheduledValues(now);
+        this.musicGain.gain.setValueAtTime(this.musicGain.gain.value, now);
+        this.musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.18);
+        this.suspendTimer = setTimeout(() => {
+          this.suspendTimer = null;
+          if (document.hidden && this.ctx && this.ctx.state === 'running') {
+            this.ctx.suspend().catch(() => undefined);
+          }
+        }, 200);
+      }
+    } else if (this.pausedByVisibility) {
+      this.pausedByVisibility = false;
+      if (this.isPlaying) {
+        this.clearSuspendTimer();
+        this.ctx
+          .resume()
+          .then(() => {
+            if (!this.ctx || !this.musicGain || !this.isPlaying || document.hidden) return;
+            const now = this.ctx.currentTime;
+            this.musicGain.gain.cancelScheduledValues(now);
+            this.musicGain.gain.setValueAtTime(Math.max(0.0001, this.musicGain.gain.value), now);
+            this.musicGain.gain.linearRampToValueAtTime(this.volume, now + 0.28);
+            this.syncMediaSession();
+          })
+          .catch(() => {
+            this.isPlaying = false;
+            this.emit();
+          });
+      }
+    }
+  };
+
+  private handlePageHide = (): void => {
+    if (!this.ctx || !this.musicGain) return;
+    if (this.isPlaying) {
+      this.pausedByVisibility = true;
+      const now = this.ctx.currentTime;
+      this.musicGain.gain.cancelScheduledValues(now);
+      this.musicGain.gain.setValueAtTime(0.0001, now);
+      if (this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => undefined);
+      }
+    }
+  };
+
+  private bindLifecycleListeners(): void {
+    if (this.lifecycleBound || typeof document === 'undefined' || typeof window === 'undefined') {
+      return;
+    }
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    window.addEventListener('pagehide', this.handlePageHide);
+    this.lifecycleBound = true;
+  }
+
+  private unbindLifecycleListeners(): void {
+    if (!this.lifecycleBound || typeof document === 'undefined' || typeof window === 'undefined') {
+      return;
+    }
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    window.removeEventListener('pagehide', this.handlePageHide);
+    this.lifecycleBound = false;
+  }
+
+  private clearSuspendTimer(): void {
+    if (this.suspendTimer !== null) {
+      clearTimeout(this.suspendTimer);
+      this.suspendTimer = null;
+    }
+  }
 
   public subscribe(listener: (status: AudioEngineStatus) => void): () => void {
     this.listeners.add(listener);
@@ -63,6 +190,7 @@ export class AdaptiveAudioEngine {
       mood: this.currentMood,
       volume: this.volume,
       error: this.error,
+      sfxEnabled: this.sfxEnabled,
     };
   }
 
@@ -78,13 +206,50 @@ export class AdaptiveAudioEngine {
     return tracks[mood] ?? tracks['era-1'];
   }
 
+  private syncMediaSession(): void {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    try {
+      const meta = this.getTrackMeta(this.currentMood);
+      if (typeof MediaMetadata !== 'undefined') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: meta.label,
+          artist: 'Dòng Chảy Sử Việt',
+          album: 'Việt Nam Sử Lược — Nhạc nền thích ứng',
+        });
+      }
+      navigator.mediaSession.playbackState = this.isPlaying ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('play', () => {
+        void this.startOrResume();
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        void this.pause();
+      });
+    } catch {
+      // Ignore unsupported Media Session handlers
+    }
+  }
+
+  private clearMediaSession(): void {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = 'none';
+      navigator.mediaSession.setActionHandler('play', null);
+      navigator.mediaSession.setActionHandler('pause', null);
+    } catch {
+      // Ignore cleanup errors
+    }
+  }
+
   private emit(): void {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-audio-mood', this.currentMood);
       document.documentElement.setAttribute(
         'data-audio-state',
-        this.isPlaying ? 'playing' : 'paused'
+        this.isLoading ? 'loading' : this.isPlaying ? 'playing' : 'paused'
       );
+    }
+    if (this.hasInitialized || this.isPlaying) {
+      this.syncMediaSession();
     }
     const snap = this.getStatus();
     this.listeners.forEach((cb) => cb(snap));
@@ -100,17 +265,66 @@ export class AdaptiveAudioEngine {
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) {
         this.error = 'Trình duyệt không hỗ trợ Web Audio API.';
+        this.isPlaying = false;
+        this.isLoading = false;
         this.emit();
         return false;
       }
-      this.ctx = new AudioCtx();
+      const ctx = new AudioCtx();
+      ctx.onstatechange = () => {
+        if (!this.ctx || this.ctx !== ctx) return;
+        const state = ctx.state as string;
+        if (state === 'interrupted') {
+          if (this.isPlaying) {
+            this.wasPlayingBeforeInterrupt = true;
+            this.isPlaying = false;
+            this.emit();
+          }
+        } else if (state === 'running' && this.wasPlayingBeforeInterrupt) {
+          this.wasPlayingBeforeInterrupt = false;
+          this.isPlaying = true;
+          if (this.musicGain) {
+            const now = ctx.currentTime;
+            this.musicGain.gain.cancelScheduledValues(now);
+            this.musicGain.gain.setValueAtTime(this.volume, now);
+          }
+          this.emit();
+        }
+      };
+      this.ctx = ctx;
     }
-    if (!this.masterGain) {
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
-      this.masterGain.connect(this.ctx.destination);
+    if (!this.musicGain) {
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.setValueAtTime(this.isPlaying ? this.volume : 0.0001, this.ctx.currentTime);
+      this.musicGain.connect(this.ctx.destination);
+    }
+    if (!this.sfxGain) {
+      this.sfxGain = this.ctx.createGain();
+      this.sfxGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+      this.sfxGain.connect(this.ctx.destination);
     }
     return true;
+  }
+
+  private touchCache(src: string, buf: AudioBuffer): void {
+    if (this.bufferCache.has(src)) {
+      this.bufferCache.delete(src);
+    }
+    this.bufferCache.set(src, buf);
+    this.evictCacheIfNeeded();
+  }
+
+  private evictCacheIfNeeded(): void {
+    if (this.bufferCache.size <= MAX_BUFFER_CACHE_ENTRIES) return;
+    const protectedSrcs = new Set<string>();
+    if (this.activeDeck) protectedSrcs.add(this.activeDeck.src);
+    this.outgoingDecks.forEach((d) => protectedSrcs.add(d.src));
+
+    for (const key of Array.from(this.bufferCache.keys())) {
+      if (this.bufferCache.size <= MAX_BUFFER_CACHE_ENTRIES) break;
+      if (protectedSrcs.has(key)) continue;
+      this.bufferCache.delete(key);
+    }
   }
 
   private async fetchAndDecode(url: string): Promise<AudioBuffer> {
@@ -128,6 +342,7 @@ export class AdaptiveAudioEngine {
   private getOrLoadBuffer(src: string): Promise<AudioBuffer> {
     const cached = this.bufferCache.get(src);
     if (cached) {
+      this.touchCache(src, cached);
       return Promise.resolve(cached);
     }
     const existing = this.inFlightDecodes.get(src);
@@ -136,7 +351,7 @@ export class AdaptiveAudioEngine {
     }
     const promise = this.fetchAndDecode(src)
       .then((buf) => {
-        this.bufferCache.set(src, buf);
+        this.touchCache(src, buf);
         this.inFlightDecodes.delete(src);
         return buf;
       })
@@ -146,20 +361,6 @@ export class AdaptiveAudioEngine {
       });
     this.inFlightDecodes.set(src, promise);
     return promise;
-  }
-
-  private preloadAdjacentEra(mood: AudioMood): void {
-    let nextEra: EraId | undefined;
-    if (mood === 'ambient') {
-      nextEra = 'era-1';
-    } else if (ERA_SEQUENCE.includes(mood as EraId)) {
-      const idx = ERA_SEQUENCE.indexOf(mood as EraId);
-      nextEra = ERA_SEQUENCE[idx + 1];
-    }
-    if (!nextEra || !this.ctx) return;
-    const nextSrc = this.getTrackMeta(nextEra).src;
-    if (this.bufferCache.has(nextSrc) || this.inFlightDecodes.has(nextSrc)) return;
-    void this.getOrLoadBuffer(nextSrc).catch(() => undefined);
   }
 
   private scheduleEqualPowerFade(
@@ -221,10 +422,11 @@ export class AdaptiveAudioEngine {
       // Ignore disconnect errors
     }
     this.outgoingDecks.delete(deck);
+    this.evictCacheIfNeeded();
   }
 
   private async activateMoodDeck(mood: AudioMood, fadeSeconds: number): Promise<void> {
-    if (!this.ensureContext() || !this.ctx || !this.masterGain) {
+    if (!this.ensureContext() || !this.ctx || !this.musicGain) {
       return;
     }
 
@@ -238,7 +440,7 @@ export class AdaptiveAudioEngine {
       if (currentVal < 0.99) {
         this.scheduleEqualPowerFade(this.activeDeck.gain.gain, currentVal, 'in', fadeSeconds, now);
       }
-      this.preloadAdjacentEra(mood);
+      this.emit();
       return;
     }
 
@@ -256,7 +458,7 @@ export class AdaptiveAudioEngine {
       }
       this.isLoading = false;
 
-      if (!this.ctx || !this.masterGain || !this.isPlaying) {
+      if (!this.ctx || !this.musicGain || !this.isPlaying) {
         this.emit();
         return;
       }
@@ -267,7 +469,7 @@ export class AdaptiveAudioEngine {
       const shouldCrossfade = Boolean(outgoing) && fadeSeconds > 0.02;
 
       incomingGain.gain.setValueAtTime(shouldCrossfade ? 0.0 : 1.0, now);
-      incomingGain.connect(this.masterGain);
+      incomingGain.connect(this.musicGain);
 
       const incomingSource = this.ctx.createBufferSource();
       incomingSource.buffer = buffer;
@@ -299,10 +501,11 @@ export class AdaptiveAudioEngine {
       this.activeDeck = incomingDeck;
       this.hasInitialized = true;
       this.error = null;
+      this.evictCacheIfNeeded();
       this.emit();
-      this.preloadAdjacentEra(mood);
     } catch {
       if (token === this.transitionToken) {
+        this.isPlaying = false;
         this.isLoading = false;
         this.error = 'Không thể tải tệp âm thanh lịch sử.';
         this.emit();
@@ -311,21 +514,33 @@ export class AdaptiveAudioEngine {
   }
 
   public async startOrResume(): Promise<void> {
-    if (!this.ensureContext() || !this.ctx || !this.masterGain) {
+    if (!this.ensureContext() || !this.ctx || !this.musicGain) {
       return;
     }
 
-    if (this.ctx.state === 'suspended') {
-      await this.ctx.resume();
+    this.clearSuspendTimer();
+    this.pausedByVisibility = false;
+    this.wasPlayingBeforeInterrupt = false;
+
+    if (this.ctx.state !== 'running') {
+      try {
+        await this.ctx.resume();
+      } catch {
+        this.isPlaying = false;
+        this.isLoading = false;
+        this.error = 'Trình duyệt chặn phát âm thanh, hãy nhấn lại.';
+        this.emit();
+        return;
+      }
     }
 
     this.isPlaying = true;
     this.error = null;
 
     const now = this.ctx.currentTime;
-    this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-    this.masterGain.gain.linearRampToValueAtTime(this.volume, now + 0.35);
+    this.musicGain.gain.cancelScheduledValues(now);
+    this.musicGain.gain.setValueAtTime(this.musicGain.gain.value, now);
+    this.musicGain.gain.linearRampToValueAtTime(this.volume, now + 0.35);
 
     const targetSrc = this.getTrackMeta(this.currentMood).src;
     if (!this.activeDeck || this.activeDeck.src !== targetSrc) {
@@ -343,14 +558,18 @@ export class AdaptiveAudioEngine {
     this.transitionToken++;
     this.isPlaying = false;
     this.isLoading = false;
+    this.pausedByVisibility = false;
+    this.wasPlayingBeforeInterrupt = false;
+    this.clearSuspendTimer();
 
-    if (this.ctx && this.masterGain) {
+    if (this.ctx && this.musicGain) {
       const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-      this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
+      this.musicGain.gain.cancelScheduledValues(now);
+      this.musicGain.gain.setValueAtTime(this.musicGain.gain.value, now);
+      this.musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
       if (this.ctx.state === 'running') {
-        setTimeout(() => {
+        this.suspendTimer = setTimeout(() => {
+          this.suspendTimer = null;
           if (!this.isPlaying && this.ctx && this.ctx.state === 'running') {
             this.ctx.suspend().catch(() => undefined);
           }
@@ -383,11 +602,24 @@ export class AdaptiveAudioEngine {
   public setVolume(nextVol: number): void {
     const clamped = Math.max(0, Math.min(1, nextVol));
     this.volume = clamped;
-    if (this.ctx && this.masterGain && this.isPlaying) {
+    this.savePrefs();
+    if (this.ctx) {
       const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(clamped, now);
+      if (this.musicGain && this.isPlaying) {
+        this.musicGain.gain.cancelScheduledValues(now);
+        this.musicGain.gain.setValueAtTime(clamped, now);
+      }
+      if (this.sfxGain) {
+        this.sfxGain.gain.cancelScheduledValues(now);
+        this.sfxGain.gain.setValueAtTime(clamped, now);
+      }
     }
+    this.emit();
+  }
+
+  public setSfxEnabled(enabled: boolean): void {
+    this.sfxEnabled = enabled;
+    this.savePrefs();
     this.emit();
   }
 
@@ -425,61 +657,85 @@ export class AdaptiveAudioEngine {
   }
 
   public playPageTurn(direction: 'forward' | 'backward' = 'forward'): void {
-    if (
-      !this.isPlaying ||
-      !this.ctx ||
-      this.ctx.state !== 'running' ||
-      !this.masterGain ||
-      this.volume <= 0.01
-    ) {
+    if (!this.sfxEnabled || this.volume <= 0.01) {
       return;
     }
 
-    try {
-      const ctx = this.ctx;
-      const now = ctx.currentTime;
-      const source = ctx.createBufferSource();
-      source.buffer = this.getOrCreatePageTurnBuffer(ctx);
+    // Only play if AudioContext has already been unlocked by a prior user gesture
+    if (!this.ctx || !this.sfxGain) {
+      return;
+    }
 
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.setValueAtTime(1.6, now);
+    const ctx = this.ctx;
+    const sfxGain = this.sfxGain;
+    const triggerTurn = () => {
+      try {
+        if (ctx.state !== 'running') return;
+        const now = ctx.currentTime;
+        const source = ctx.createBufferSource();
+        source.buffer = this.getOrCreatePageTurnBuffer(ctx);
 
-      if (direction === 'forward') {
-        filter.frequency.setValueAtTime(980, now);
-        filter.frequency.linearRampToValueAtTime(2150, now + 0.18);
-        filter.frequency.linearRampToValueAtTime(780, now + 0.52);
-      } else {
-        filter.frequency.setValueAtTime(880, now);
-        filter.frequency.linearRampToValueAtTime(1850, now + 0.18);
-        filter.frequency.linearRampToValueAtTime(720, now + 0.52);
-      }
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.setValueAtTime(1.6, now);
 
-      const turnGain = ctx.createGain();
-      turnGain.gain.setValueAtTime(0.24, now);
-
-      source.connect(filter);
-      filter.connect(turnGain);
-      turnGain.connect(this.masterGain);
-
-      source.onended = () => {
-        try {
-          source.disconnect();
-          filter.disconnect();
-          turnGain.disconnect();
-        } catch {
-          // Ignore cleanup errors
+        if (direction === 'forward') {
+          filter.frequency.setValueAtTime(980, now);
+          filter.frequency.linearRampToValueAtTime(2150, now + 0.18);
+          filter.frequency.linearRampToValueAtTime(780, now + 0.52);
+        } else {
+          filter.frequency.setValueAtTime(880, now);
+          filter.frequency.linearRampToValueAtTime(1850, now + 0.18);
+          filter.frequency.linearRampToValueAtTime(720, now + 0.52);
         }
-      };
 
-      source.start(now);
-    } catch {
-      // Ignore Web Audio scheduling errors
+        const turnGain = ctx.createGain();
+        turnGain.gain.setValueAtTime(0.24, now);
+
+        source.connect(filter);
+        filter.connect(turnGain);
+        turnGain.connect(sfxGain);
+
+        source.onended = () => {
+          try {
+            source.disconnect();
+            filter.disconnect();
+            turnGain.disconnect();
+          } catch {
+            // Ignore cleanup errors
+          }
+          // If background music is paused, suspend context again after SFX ends
+          if (!this.isPlaying && this.ctx === ctx && ctx.state === 'running') {
+            ctx.suspend().catch(() => undefined);
+          }
+        };
+
+        source.start(now);
+      } catch {
+        // Ignore Web Audio scheduling errors
+      }
+    };
+
+    if (ctx.state === 'running') {
+      triggerTurn();
+    } else if (this.hasInitialized) {
+      // Keep musicGain muted while briefly waking context for page-turn SFX
+      if (!this.isPlaying && this.musicGain) {
+        this.musicGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      }
+      ctx
+        .resume()
+        .then(triggerTurn)
+        .catch(() => undefined);
     }
   }
 
   public dispose(): void {
     this.transitionToken++;
+    this.clearSuspendTimer();
+    this.unbindLifecycleListeners();
+    this.clearMediaSession();
+
     if (this.activeDeck) {
       this.disposeDeck(this.activeDeck);
       this.activeDeck = null;
@@ -490,13 +746,17 @@ export class AdaptiveAudioEngine {
     this.pageTurnBuffer = null;
 
     if (this.ctx) {
+      this.ctx.onstatechange = null;
       this.ctx.close().catch(() => undefined);
       this.ctx = null;
     }
-    this.masterGain = null;
+    this.musicGain = null;
+    this.sfxGain = null;
     this.hasInitialized = false;
     this.isPlaying = false;
     this.isLoading = false;
+    this.pausedByVisibility = false;
+    this.wasPlayingBeforeInterrupt = false;
     this.listeners.clear();
   }
 }

@@ -1,8 +1,9 @@
 'use client';
 
 import { useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { EraOverview } from '@/data/works/viet-nam-su-luoc/types';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export interface EraPageFlipOverlayProps {
   era: EraOverview;
@@ -22,15 +23,25 @@ export function EraPageFlipOverlay({
   const isForward = direction === 'forward';
   const isReading = phase === 'reading';
   const touchStartYRef = useRef<number | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+
+  useDialogFocus(isReading, overlayRef, {
+    initialFocusSelector: '[data-testid="era-flip-continue-btn"]',
+    lockMainInert: false,
+  });
 
   return (
     <div
+      ref={overlayRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="era-flip-title"
       data-testid="era-page-flip-overlay"
       data-direction={direction}
       data-phase={phase}
       data-to-era={era.id}
       data-flip-token={token}
-      aria-hidden={!isReading}
+      aria-hidden={!isReading ? true : undefined}
       onClick={isReading ? onRequestFlip : undefined}
       onTouchStart={(e) => {
         if (isReading && e.touches[0]) {
@@ -41,11 +52,11 @@ export function EraPageFlipOverlay({
         if (!isReading || touchStartYRef.current === null || !e.changedTouches[0]) return;
         const dy = touchStartYRef.current - e.changedTouches[0].clientY;
         touchStartYRef.current = null;
-        if (dy >= 36) {
+        if (isForward ? dy >= 36 : Math.abs(dy) >= 36) {
           onRequestFlip();
         }
       }}
-      className={`era-flip-stage fixed inset-x-0 top-[104px] bottom-0 z-[35] flex items-center justify-center overflow-hidden p-4 sm:p-8 md:top-[120px] ${
+      className={`era-flip-stage fixed inset-x-0 top-[104px] bottom-0 z-[35] flex items-center justify-center overflow-hidden p-4 sm:p-8 md:top-[120px] md:pr-28 lg:pr-32 ${
         isReading ? 'pointer-events-auto cursor-pointer touch-none' : 'pointer-events-none'
       }`}
     >
@@ -59,7 +70,7 @@ export function EraPageFlipOverlay({
 
       <div className="era-flip-card-wrap flex items-center justify-center">
         <div
-          className={`era-flip-sheet ${
+          className={`era-flip-sheet md:w-[min(calc(100dvw-156px),680px)] md:max-w-[min(calc(100dvw-156px),680px)] ${
             isForward ? 'era-flip-sheet-forward' : 'era-flip-sheet-backward'
           }`}
         >
@@ -83,11 +94,14 @@ export function EraPageFlipOverlay({
               />
 
               <div className="relative flex h-full w-full flex-col items-center justify-center rounded-[4px] border border-[var(--border-subtle)] px-5 py-6 text-center sm:px-10 sm:py-8">
-                <p className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.22em] text-[var(--accent-bronze)]">
+                <p className="font-[family-name:var(--font-sans)] text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-bronze)]">
                   Việt Nam Sử Lược · Thời Đại {era.orderRoman}
                 </p>
 
-                <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-2xl font-semibold leading-tight text-[var(--ink-primary)] sm:text-4xl">
+                <h2
+                  id="era-flip-title"
+                  className="mt-2.5 font-[family-name:var(--font-display)] text-2xl font-semibold leading-tight text-[var(--ink-primary)] sm:text-4xl"
+                >
                   {era.title}
                 </h2>
 
@@ -121,11 +135,18 @@ export function EraPageFlipOverlay({
                     }}
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-[var(--accent-cinnabar)] bg-[var(--bg-elevated)] px-5 py-2 text-sm font-medium text-[var(--accent-cinnabar)] transition-colors hover:bg-[var(--accent-cinnabar)] hover:text-[var(--accent-cinnabar-ink)]"
                   >
+                    {!isForward && (
+                      <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    )}
                     <span>{isForward ? 'Mở chương mới' : 'Mở chương trước'}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    {isForward && (
+                      <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    )}
                   </button>
                   <p className="text-xs text-[var(--ink-secondary)]">
-                    Nhấn hoặc cuộn xuống để lật trang
+                    {isForward
+                      ? 'Nhấn hoặc cuộn xuống để lật trang'
+                      : 'Nhấn hoặc cuộn để mở chương trước'}
                   </p>
                 </div>
               </div>
@@ -155,7 +176,7 @@ export function EraPageFlipOverlay({
                   Việt Nam Sử Lược
                 </p>
                 <div className="my-3.5 h-[1px] w-28 bg-[var(--border-subtle)] opacity-70" />
-                <p className="font-[family-name:var(--font-mono)] text-xs tracking-[0.26em] uppercase text-[var(--ink-secondary)] opacity-40">
+                <p className="font-[family-name:var(--font-sans)] text-xs font-semibold tracking-[0.22em] uppercase text-[var(--ink-secondary)] opacity-45">
                   Thời Đại {era.orderRoman}
                 </p>
               </div>

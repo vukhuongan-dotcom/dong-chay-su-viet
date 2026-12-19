@@ -4,20 +4,30 @@
   --bg-canvas: #FAF7F0;
   --bg-surface: #F3EDE0;
   --bg-elevated: #FFFFFF;
-  --bg-panel-solid: rgba(250, 247, 240, 0.96);
+  --bg-panel-solid: rgba(250, 247, 240, 0.98);
   --ink-primary: #1A1917;
   --ink-secondary: #4A453E;
   --accent-cinnabar: #9B1C1C;
   --accent-cinnabar-ink: #FFFFFF;
-  --accent-bronze: #8C6527;
+  --accent-bronze: #835E24;
   --border-subtle: #DDD4C2;
   --artwork-scrim: rgba(250, 247, 240, 0.62);
+  --artwork-scrim-gradient: linear-gradient(
+    90deg,
+    rgba(250, 247, 240, 0.82) 0%,
+    rgba(250, 247, 240, 0.58) 52%,
+    rgba(250, 247, 240, 0.32) 100%
+  );
   --shadow-panel: 0 8px 20px -4px rgba(26, 25, 23, 0.08);
   --map-water: #D9E2E6;
   --map-land: #EAE3D2;
   --map-land-stroke: #B7AD96;
   --map-territory: rgba(155, 28, 28, 0.18);
   --map-territory-stroke: #9B1C1C;
+  --map-polity-a: #9B1C1C;
+  --map-polity-b: #6E501F;
+  --map-polity-c: #355C52;
+  --dynasty-can-kim: #4A5568;
   --tactic-enemy: #2B4C7E;
   --tactic-river: #5E7F97;
   --map-overlay-tint: rgba(250, 247, 240, 0.06);
@@ -27,20 +37,30 @@
   --bg-canvas: #111318;
   --bg-surface: #1A1D26;
   --bg-elevated: #222633;
-  --bg-panel-solid: rgba(26, 29, 38, 0.96);
+  --bg-panel-solid: rgba(26, 29, 38, 0.98);
   --ink-primary: #F5F2EB;
   --ink-secondary: #C2BCB0;
-  --accent-cinnabar: #F27272;
+  --accent-cinnabar: #EE7A5C;
   --accent-cinnabar-ink: #111318;
   --accent-bronze: #D4A857;
   --border-subtle: #2C3140;
   --artwork-scrim: rgba(17, 19, 24, 0.74);
+  --artwork-scrim-gradient: linear-gradient(
+    90deg,
+    rgba(20, 18, 15, 0.86) 0%,
+    rgba(18, 19, 24, 0.68) 54%,
+    rgba(17, 19, 24, 0.42) 100%
+  );
   --shadow-panel: 0 8px 24px -4px rgba(0, 0, 0, 0.42);
   --map-water: #161D29;
-  --map-land: #212634;
+  --map-land: #262B38;
   --map-land-stroke: #3A4256;
-  --map-territory: rgba(242, 114, 114, 0.24);
-  --map-territory-stroke: #F27272;
+  --map-territory: rgba(238, 122, 92, 0.24);
+  --map-territory-stroke: #EE7A5C;
+  --map-polity-a: #EE7A5C;
+  --map-polity-b: #D4A857;
+  --map-polity-c: #6AB09E;
+  --dynasty-can-kim: #94A3B8;
   --tactic-enemy: #7CA6DE;
   --tactic-river: #527292;
   --map-overlay-tint: rgba(17, 19, 24, 0.42);
@@ -57,7 +77,11 @@
   --color-line: var(--border-subtle);
   --font-display: var(--font-display-var), "Newsreader", "Noto Serif", Georgia, serif;
   --font-sans: var(--font-sans-var), "Be Vietnam Pro", system-ui, sans-serif;
-  --font-mono: var(--font-mono-var), "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: var(--font-mono-var, ui-monospace), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-padding-top: 120px;
 }
 
 html,
@@ -67,6 +91,37 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-sans);
   scroll-behavior: auto;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.narrative-prose {
+  text-wrap: pretty;
+}
+
+.sticky-chronicle-header {
+  background-color: var(--bg-canvas);
+}
+
+@media (max-height: 480px) {
+  .sticky-chronicle-header {
+    position: relative;
+  }
+}
+
+.scene-artwork-scrim {
+  background: var(--artwork-scrim-gradient);
+}
+
+@media (pointer: coarse) {
+  .touch-target-44 {
+    min-height: 44px !important;
+    min-width: 44px;
+  }
 }
 
 :focus-visible {
@@ -81,6 +136,7 @@ table,
 
 .scene-stage {
   min-height: auto;
+  contain: layout paint;
 }
 
 @media (min-width: 768px) {
@@ -109,12 +165,10 @@ table,
 .era-flip-card-wrap {
   perspective: 2200px;
   perspective-origin: 50% 48%;
-  will-change: opacity;
 }
 
 .era-flip-backdrop {
   background-color: var(--bg-canvas);
-  will-change: opacity;
 }
 
 .era-flip-sheet {
@@ -124,7 +178,6 @@ table,
   min-height: 360px;
   transform-style: preserve-3d;
   transform-origin: center center;
-  will-change: transform;
 }
 
 [data-phase="reading"] .era-flip-backdrop {
@@ -132,6 +185,7 @@ table,
 }
 
 [data-phase="flipping"] .era-flip-backdrop {
+  will-change: opacity;
   animation: era-backdrop-exit 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
@@ -140,11 +194,16 @@ table,
 }
 
 [data-phase="flipping"] .era-flip-card-wrap {
+  will-change: opacity;
   animation: era-card-exit 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
 [data-phase="reading"] .era-flip-sheet {
   animation: era-sheet-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+[data-phase="flipping"] .era-flip-sheet {
+  will-change: transform;
 }
 
 [data-phase="flipping"] .era-flip-sheet-forward {
@@ -192,11 +251,14 @@ table,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 [data-phase="reading"] .era-flip-sheen {
   opacity: 0;
+}
+
+[data-phase="flipping"] .era-flip-sheen {
+  will-change: transform, opacity;
 }
 
 .era-flip-sheen-forward {
@@ -227,12 +289,12 @@ table,
   animation: era-page-sheen-backward 1000ms cubic-bezier(0.36, 0.06, 0.22, 1) forwards;
 }
 
-.era-flip-spine-shade {
-  will-change: opacity;
-}
-
 [data-phase="reading"] .era-flip-spine-shade {
   opacity: 0.24;
+}
+
+[data-phase="flipping"] .era-flip-spine-shade {
+  will-change: opacity;
 }
 
 .era-flip-spine-shade-forward {
@@ -402,7 +464,7 @@ table,
   }
 }
 
-/* ===== FEAT-016: Theme Toggle Circular Wipe (View Transitions API, 750ms) ===== */
+/* ===== FEAT-016: Theme Toggle Circular Wipe (View Transitions API, 520ms) ===== */
 html.theme-vt-active::view-transition,
 html.theme-vt-active::view-transition-group(root),
 html.theme-vt-active::view-transition-image-pair(root),
@@ -418,7 +480,7 @@ html.theme-vt-active::view-transition-new(root) {
 }
 
 html.theme-vt-active::view-transition-new(root) {
-  animation: dcsv-theme-wipe var(--theme-vt-duration, 750ms)
+  animation: dcsv-theme-wipe var(--theme-vt-duration, 520ms)
     var(--theme-vt-ease, cubic-bezier(0.4, 0, 0.2, 1)) both;
 }
 

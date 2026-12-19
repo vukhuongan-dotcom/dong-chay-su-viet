@@ -316,6 +316,16 @@ def main() -> None:
         page.wait_for_timeout(300)
         page.get_by_test_id("timeline-dot-scene-12").click()
         page.wait_for_timeout(750)
+        # Verify AUD-011: scene-12 defaults to 'bac-thuoc' period group matching the scene
+        assert (
+            page.locator('section[data-scene-id="scene-12"] [data-testid="dynasty-filter-bac-thuoc"]').get_attribute(
+                "aria-selected"
+            )
+            == "true"
+        ), "scene-12 should default to bac-thuoc dynasty filter"
+        # Switch to 'all' (17 dynasties) to verify inner scroll container fits cleanly
+        page.locator('section[data-scene-id="scene-12"] [data-testid="dynasty-filter-all"]').click()
+        page.wait_for_timeout(150)
         scene12_metrics = page.evaluate(
             """() => {
                 const sec = document.querySelector('section[data-scene-id="scene-12"]');
@@ -512,6 +522,20 @@ def main() -> None:
         m_page.on("pageerror", lambda err: page_errors.append(str(err)))
         m_page.goto(URL, wait_until="networkidle")
         m_page.wait_for_timeout(400)
+        # Verify mobile artwork tab label renamed to "Tranh & Tư liệu" & body >= 15px (AUD-001, AUD-009)
+        m_page.get_by_test_id("era-tab-era-2").click()
+        m_page.wait_for_timeout(300)
+        if m_page.locator('[data-testid="era-flip-continue-btn"]').count() == 1:
+            m_page.get_by_test_id("era-flip-continue-btn").click()
+            m_page.wait_for_timeout(1150)
+        sec08_txt = m_page.locator('section[data-scene-id="scene-08"]').text_content() or ""
+        assert "Thông tin Nhạc nền" not in sec08_txt, "Old mislabeled mobile tab must be gone"
+        assert "Tranh & Tư liệu" in sec08_txt, "Expected renamed tab 'Tranh & Tư liệu' on artwork scene"
+        body_fs = m_page.locator('section[data-scene-id="scene-08"] p.narrative-prose').first.evaluate(
+            "el => parseFloat(getComputedStyle(el).fontSize)"
+        )
+        assert body_fs >= 15.0, f"Mobile body font size {body_fs}px < 15px"
+
         m_page.get_by_test_id("era-tab-era-5").click()
         m_page.wait_for_timeout(400)
         dims = m_page.evaluate(
@@ -522,14 +546,92 @@ def main() -> None:
         assert physical_h < 16384, f"Era V mobile physical height {physical_h}px exceeds 16384px Skia ceiling"
         m_ctx.close()
 
+        # 12b. v1.5.0 checks: deep-link #scene-20, 375x667 drawer close visible, focus trap, dynasty focus, backward scroll-up flip
+        sm_ctx = browser.new_context(viewport={"width": 375, "height": 667}, device_scale_factor=2, has_touch=True)
+        sm_page = sm_ctx.new_page()
+        sm_page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+        sm_page.on("pageerror", lambda err: page_errors.append(str(err)))
+        sm_page.goto(f"{URL}/#scene-20", wait_until="networkidle")
+        sm_page.wait_for_timeout(500)
+        assert sm_page.get_attribute("main", "data-active-era") == "era-3", "Deep-link #scene-20 must open era-3"
+        assert sm_page.locator('[data-testid="era-page-flip-overlay"]').count() == 0, "Deep-link must not show era flip cover"
+        sm_page.get_by_test_id("toc-open-btn").click()
+        sm_page.wait_for_timeout(250)
+        sm_page.get_by_test_id("toc-tab-entities").click()
+        sm_page.wait_for_timeout(200)
+        sm_page.locator('[data-testid^="toc-entity-item-"]').first.click()
+        sm_page.wait_for_timeout(300)
+        close_box = sm_page.get_by_test_id("entity-drawer-close").bounding_box()
+        assert close_box is not None and close_box["y"] >= 0 and close_box["y"] + close_box["height"] <= 667, (
+            f"Drawer close button clipped on 375x667: {close_box}"
+        )
+        sm_page.get_by_test_id("entity-drawer-close").click()
+        sm_ctx.close()
+
+        v15_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        v15_page = v15_ctx.new_page()
+        v15_page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+        v15_page.on("pageerror", lambda err: page_errors.append(str(err)))
+        v15_page.goto(URL, wait_until="networkidle")
+        v15_page.wait_for_timeout(350)
+        # Persistent h1 check across era-2 & era-5
+        v15_page.get_by_test_id("era-tab-era-2").click()
+        v15_page.wait_for_timeout(250)
+        assert v15_page.locator("h1").count() == 1, "Expected 1 persistent h1 on era-2"
+        if v15_page.locator('[data-testid="era-flip-continue-btn"]').count() == 1:
+            v15_page.get_by_test_id("era-flip-continue-btn").click()
+            v15_page.wait_for_timeout(1150)
+        # Focus trap check on TOC & focus restoration
+        toc_btn = v15_page.get_by_test_id("toc-open-btn")
+        toc_btn.focus()
+        toc_btn.click()
+        v15_page.wait_for_timeout(250)
+        for _ in range(15):
+            v15_page.keyboard.press("Tab")
+        in_dialog = v15_page.evaluate(
+            "() => Boolean(document.activeElement && document.activeElement.closest('[role=\"dialog\"]'))"
+        )
+        assert in_dialog, "Focus escaped TOC dialog during Tab cycling"
+        v15_page.keyboard.press("Escape")
+        v15_page.wait_for_timeout(200)
+        assert v15_page.evaluate("() => document.activeElement?.getAttribute('data-testid')") == "toc-open-btn", (
+            "Focus was not restored to toc-open-btn after closing TOC"
+        )
+        # DynastyTimelineChart focus check on scene-12 vs scene-41
+        v15_page.get_by_test_id("timeline-dot-scene-12").click()
+        v15_page.wait_for_timeout(450)
+        assert v15_page.locator('section[data-scene-id="scene-12"] [data-testid="dynasty-filter-bac-thuoc"]').get_attribute("aria-selected") == "true"
+        v15_page.get_by_test_id("era-tab-era-5").click()
+        v15_page.wait_for_timeout(250)
+        if v15_page.locator('[data-testid="era-flip-continue-btn"]').count() == 1:
+            v15_page.get_by_test_id("era-flip-continue-btn").click()
+            v15_page.wait_for_timeout(1150)
+        assert v15_page.locator("h1").count() == 1, "Expected 1 persistent h1 on era-5"
+        v15_page.get_by_test_id("timeline-dot-scene-41").click()
+        v15_page.wait_for_timeout(450)
+        assert v15_page.locator('section[data-scene-id="scene-41"] [data-testid="dynasty-filter-can-kim"]').get_attribute("aria-selected") == "true"
+        # Backward era flip should open on scroll UP (deltaY < 0) after guard
+        v15_page.get_by_test_id("era-tab-era-4").click()
+        v15_page.wait_for_timeout(750)
+        assert v15_page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-direction") == "backward"
+        v15_page.mouse.move(700, 450)
+        v15_page.mouse.wheel(0, -120)
+        v15_page.wait_for_timeout(150)
+        assert v15_page.get_attribute('[data-testid="era-page-flip-overlay"]', "data-phase") == "flipping", (
+            "Scroll up must trigger backward era flip"
+        )
+        v15_page.wait_for_timeout(1150)
+        v15_ctx.close()
+
         browser.close()
 
     assert not console_errors, f"Console errors: {console_errors}"
     assert not page_errors, f"Page errors: {page_errors}"
 
     print(
-        f"E2E_V100_VERIFY_PASS: 5 Eras (56 scenes), cross-Era stepping, 7 Lyria MP3 tracks, "
-        f"TOC diacritic-insensitive search, 8 map stages, 6 Hinh-2 battles, 1902 dynasty chart, "
+        f"E2E_V150_VERIFY_PASS: 5 Eras (56 scenes), cross-Era stepping, 7 Lyria MP3 tracks, "
+        f"TOC focus trap & restore, deep-link #scene-20, 375x667 drawer close, backward flip scroll-up, "
+        f"mobile 15px & Tranh & Tu lieu tab, dynasty focus matching, 8 map stages, 6 Hinh-2 battles, "
         f"32 entities, mobile Era V height {physical_h}px < 16384px, Light/Dark all verified."
     )
 

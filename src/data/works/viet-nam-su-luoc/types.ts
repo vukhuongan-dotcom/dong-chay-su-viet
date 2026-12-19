@@ -41,6 +41,11 @@ export type DynastyPeriodGroup =
   | 'phan-tranh'
   | 'can-kim';
 
+export interface GlossaryEntry {
+  term: string;
+  meaning: string;
+}
+
 export interface StoryCitation {
   part: string;
   chapter: string;
@@ -63,7 +68,11 @@ export interface StoryScene {
   visualMode: VisualMode;
   artworkSrc?: string;
   artworkAlt?: string;
+  artworkFocus?: string;
+  glossary?: GlossaryEntry[];
   mapStage?: MapStageId;
+  mapAsOfYear?: number;
+  dynastyFocus?: { group?: 'all' | DynastyPeriodGroup; dynastyId: string };
   battleId?: BattleId;
   featuredEntityIds: string[];
   audioMood: AudioMood;
@@ -77,6 +86,8 @@ export interface HistoricalEntity {
   era: string;
   years: string;
   avatarSrc: string;
+  thumbSrc?: string;
+  aliases?: string[];
   roleSummary: string;
   highlights: string[];
   quote: string;
@@ -99,6 +110,7 @@ export interface DynastyRecord {
 export interface BattlePhase {
   step: number;
   title: string;
+  shortLabel?: string;
   tideState: 'high' | 'falling' | 'low';
   summary: string;
   tacticalNote: string;

@@ -2,18 +2,31 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import type { EraId, StoryScene } from '@/data/works/viet-nam-su-luoc/types';
-import { LAST_SCENE_STORAGE_KEY } from '@/hooks/useActiveScene';
+import {
+  type HistorySyncMode,
+  LAST_SCENE_STORAGE_KEY,
+} from '@/hooks/useActiveScene';
 
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const ERA_ORDER: EraId[] = ['era-1', 'era-2', 'era-3', 'era-4', 'era-5'];
+const STEPPER_MIN_WIDTH = 1024;
+const INNER_BOUNDARY_COOLDOWN_MS = 350;
+const INTERACTIVE_KEY_SELECTOR =
+  'button, a, input, textarea, select, [role="tab"], [role="slider"], [contenteditable="true"]';
 
 export interface EraTransitionEvent {
   fromEraId: EraId;
   toEraId: EraId;
   direction: 'forward' | 'backward';
   targetSceneId: string;
+}
+
+export interface StepToSceneOptions {
+  instant?: boolean;
+  skipEraFlip?: boolean;
+  historyMode?: HistorySyncMode;
 }
 
 interface UseSceneStepperOptions {
@@ -24,6 +37,7 @@ interface UseSceneStepperOptions {
   setActiveEraId: (eraId: EraId) => void;
   setActiveSceneId: (id: string) => void;
   suppressObserverFor: (ms: number) => void;
+  syncUrlHash?: (sceneId: string, mode?: HistorySyncMode) => void;
   onEraTransition?: (event: EraTransitionEvent) => void;
   disabled?: boolean;
 }
@@ -36,20 +50,30 @@ export function useSceneStepper({
   setActiveEraId,
   setActiveSceneId,
   suppressObserverFor,
+  syncUrlHash,
   onEraTransition,
   disabled = false,
 }: UseSceneStepperOptions) {
   const lockUntilRef = useRef<number>(0);
+  const lastInnerScrollAtRef = useRef<number>(0);
+  const lastWheelAtRef = useRef<number>(0);
+  const lastStepAtRef = useRef<number>(0);
+  const prevAbsDeltaRef = useRef<number>(0);
   const animRafRef = useRef<number | null>(null);
   const activeIdRef = useRef<string>(activeSceneId);
   const activeEraIdRef = useRef<EraId>(activeEraId);
   const currentEraScenesRef = useRef<StoryScene[]>(currentEraScenes);
   const onEraTransitionRef = useRef(onEraTransition);
+  const syncUrlHashRef = useRef(syncUrlHash);
   const pendingScrollRef = useRef<{ sceneId: string; instant: boolean } | null>(null);
 
   useEffect(() => {
     onEraTransitionRef.current = onEraTransition;
   }, [onEraTransition]);
+
+  useEffect(() => {
+    syncUrlHashRef.current = syncUrlHash;
+  }, [syncUrlHash]);
 
   useEffect(() => {
     activeIdRef.current = activeSceneId;
@@ -80,7 +104,7 @@ export function useSceneStepper({
 
       if (!isFirstInRenderedEra) {
         const headerHeight =
-          document.querySelector('header')?.getBoundingClientRect().height ?? 108;
+          document.querySelector('header')?.getBoundingClientRect().height ?? 120;
         const rawTop = el.getBoundingClientRect().top + window.scrollY - headerHeight;
         targetY = Math.max(0, Math.round(rawTop));
       }
@@ -127,12 +151,19 @@ export function useSceneStepper({
   );
 
   const stepToScene = useCallback(
-    (sceneId: string, instant = false) => {
+    (sceneId: string, opts: boolean | StepToSceneOptions = false) => {
       const targetScene = allScenes.find((s) => s.id === sceneId);
       if (!targetScene) return;
 
+      const {
+        instant = false,
+        skipEraFlip = false,
+        historyMode = 'push',
+      }: StepToSceneOptions = typeof opts === 'boolean' ? { instant: opts } : opts;
+
       setActiveSceneId(sceneId);
       activeIdRef.current = sceneId;
+      syncUrlHashRef.current?.(sceneId, historyMode);
 
       try {
         window.localStorage.setItem(LAST_SCENE_STORAGE_KEY, sceneId);
@@ -153,12 +184,14 @@ export function useSceneStepper({
       suppressObserverFor(700);
       pendingScrollRef.current = { sceneId, instant: true };
       activeEraIdRef.current = targetScene.eraId;
-      onEraTransitionRef.current?.({
-        fromEraId,
-        toEraId: targetScene.eraId,
-        direction,
-        targetSceneId: sceneId,
-      });
+      if (!skipEraFlip) {
+        onEraTransitionRef.current?.({
+          fromEraId,
+          toEraId: targetScene.eraId,
+          direction,
+          targetSceneId: sceneId,
+        });
+      }
       setActiveEraId(targetScene.eraId);
     },
     [allScenes, performDomScroll, setActiveEraId, setActiveSceneId, suppressObserverFor]
@@ -168,7 +201,7 @@ export function useSceneStepper({
     (eraId: EraId) => {
       const firstScene = allScenes.find((s) => s.eraId === eraId);
       if (!firstScene) return;
-      stepToScene(firstScene.id, true);
+      stepToScene(firstScene.id, { instant: true, historyMode: 'push' });
     },
     [allScenes, stepToScene]
   );
@@ -204,40 +237,112 @@ export function useSceneStepper({
       return scroller.scrollTop > 2;
     };
 
+    const isInteractiveKeyTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false;
+      return Boolean(target.closest(INTERACTIVE_KEY_SELECTOR));
+    };
+
+    const shouldYieldToSectionGeometry = (dir: 1 | -1): boolean => {
+      const activeSection = document.querySelector<HTMLElement>(
+        `section[data-scene-id="${activeIdRef.current}"]`
+      );
+      if (!activeSection) return false;
+
+      const headerHeight =
+        document.querySelector('header')?.getBoundingClientRect().height ?? 120;
+      const rect = activeSection.getBoundingClientRect();
+
+      if (dir > 0) {
+        return rect.bottom > window.innerHeight + 6;
+      }
+      return rect.top < headerHeight - 6;
+    };
+
     const stepByDelta = (dir: 1 | -1) => {
       const idx = allScenes.findIndex((s) => s.id === activeIdRef.current);
       const safeIdx = idx === -1 ? 0 : idx;
       const nextIdx = Math.max(0, Math.min(allScenes.length - 1, safeIdx + dir));
       if (nextIdx !== safeIdx) {
-        stepToScene(allScenes[nextIdx].id);
+        stepToScene(allScenes[nextIdx].id, { historyMode: 'push' });
       }
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (window.innerWidth < 768 || disabled) return;
-      if (isInnerScrollTarget(e.target, e.deltaY)) return;
+      if (window.innerWidth < STEPPER_MIN_WIDTH || disabled) return;
       if (e.ctrlKey || e.metaKey) return;
 
-      e.preventDefault();
       const now = Date.now();
-      if (now < lockUntilRef.current) return;
-      if (Math.abs(e.deltaY) < 18) return;
+      const absDelta = Math.abs(e.deltaY);
+      const wheelGap = now - lastWheelAtRef.current;
+      const isContinuousDecay =
+        wheelGap < 140 && absDelta <= prevAbsDeltaRef.current + 6;
 
+      if (isInnerScrollTarget(e.target, e.deltaY)) {
+        lastInnerScrollAtRef.current = now;
+        lastWheelAtRef.current = now;
+        prevAbsDeltaRef.current = absDelta;
+        return;
+      }
+
+      // Absorb trackpad momentum right after an inner scroller hits top/bottom edge (AUD-006)
+      if (now - lastInnerScrollAtRef.current < INNER_BOUNDARY_COOLDOWN_MS) {
+        e.preventDefault();
+        if (isContinuousDecay) {
+          lastInnerScrollAtRef.current = now;
+        }
+        lastWheelAtRef.current = now;
+        prevAbsDeltaRef.current = absDelta;
+        return;
+      }
+
+      const dir: 1 | -1 = e.deltaY >= 0 ? 1 : -1;
+      if (shouldYieldToSectionGeometry(dir)) {
+        lastWheelAtRef.current = now;
+        prevAbsDeltaRef.current = absDelta;
+        return;
+      }
+
+      e.preventDefault();
+
+      // Absorb residual decaying inertia tail from the previous scene step
+      if (now < lockUntilRef.current) {
+        if (isContinuousDecay && now - lastStepAtRef.current < 1600) {
+          lockUntilRef.current = Math.max(lockUntilRef.current, now + 180);
+        }
+        lastWheelAtRef.current = now;
+        prevAbsDeltaRef.current = absDelta;
+        return;
+      }
+
+      lastWheelAtRef.current = now;
+      prevAbsDeltaRef.current = absDelta;
+
+      if (absDelta < 18) return;
+
+      lastStepAtRef.current = now;
       lockUntilRef.current = now + 650;
-      stepByDelta(e.deltaY > 0 ? 1 : -1);
+      stepByDelta(dir);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (window.innerWidth < 768 || disabled) return;
+      if (window.innerWidth < STEPPER_MIN_WIDTH || disabled) return;
+      if (isInteractiveKeyTarget(e.target)) return;
       if (isInnerScrollTarget(e.target)) return;
 
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+      const isDownKey =
+        e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
+      const isUpKey =
+        e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
+
+      if (isDownKey) {
+        if (shouldYieldToSectionGeometry(1)) return;
         e.preventDefault();
         const now = Date.now();
         if (now < lockUntilRef.current) return;
         lockUntilRef.current = now + 650;
         stepByDelta(1);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      } else if (isUpKey) {
+        if (shouldYieldToSectionGeometry(-1)) return;
         e.preventDefault();
         const now = Date.now();
         if (now < lockUntilRef.current) return;
@@ -246,13 +351,13 @@ export function useSceneStepper({
       } else if (e.key === 'Home') {
         e.preventDefault();
         if (allScenes[0]) {
-          stepToScene(allScenes[0].id);
+          stepToScene(allScenes[0].id, { historyMode: 'push' });
         }
       } else if (e.key === 'End') {
         e.preventDefault();
         const last = allScenes[allScenes.length - 1];
         if (last) {
-          stepToScene(last.id);
+          stepToScene(last.id, { historyMode: 'push' });
         }
       }
     };

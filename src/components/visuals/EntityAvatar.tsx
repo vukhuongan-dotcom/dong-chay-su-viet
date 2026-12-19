@@ -1,23 +1,33 @@
 'use client';
 
 import { withBasePath } from '@/lib/assetPath';
+import { toEntityThumbSrc } from '@/lib/version';
 
 export interface EntityAvatarProps {
   src: string;
+  thumbSrc?: string;
   name: string;
   size?: 'sm' | 'md' | 'lg';
   priority?: boolean;
+  decorative?: boolean;
   className?: string;
 }
 
 export function EntityAvatar({
   src,
+  thumbSrc,
   name,
   size = 'sm',
   priority = false,
+  decorative = false,
   className = '',
 }: EntityAvatarProps) {
-  const resolvedSrc = withBasePath(src);
+  const resolvedSrc =
+    size === 'lg'
+      ? withBasePath(src)
+      : withBasePath(thumbSrc ?? toEntityThumbSrc(src));
+  const altText = decorative ? '' : `Chân dung ${name}`;
+  const loadingAttr = priority ? 'eager' : 'lazy';
 
   if (size === 'sm') {
     return (
@@ -26,8 +36,10 @@ export function EntityAvatar({
       >
         <img
           src={resolvedSrc}
-          alt={`Chân dung ${name}`}
-          loading="eager"
+          alt={altText}
+          width={28}
+          height={28}
+          loading={loadingAttr}
           decoding="async"
           className="entity-avatar-img h-full w-full object-cover object-top"
         />
@@ -42,8 +54,10 @@ export function EntityAvatar({
       >
         <img
           src={resolvedSrc}
-          alt={`Chân dung ${name}`}
-          loading={priority ? 'eager' : 'lazy'}
+          alt={altText}
+          width={52}
+          height={52}
+          loading={loadingAttr}
           decoding="async"
           className="entity-avatar-img h-full w-full rounded-[4px] object-cover object-top"
         />
@@ -53,13 +67,15 @@ export function EntityAvatar({
 
   return (
     <div
-      className={`h-20 w-20 shrink-0 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-panel)] sm:h-[88px] sm:w-[88px] ${className}`}
+      className={`h-20 w-20 shrink-0 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-panel)] sm:h-24 sm:w-24 md:h-36 md:w-36 ${className}`}
     >
       <div className="h-full w-full overflow-hidden rounded-[4px] border border-[var(--border-subtle)]">
         <img
           src={resolvedSrc}
-          alt={`Chân dung ${name}`}
-          loading="eager"
+          alt={altText}
+          width={144}
+          height={144}
+          loading={loadingAttr}
           decoding="async"
           className="entity-avatar-img h-full w-full object-cover object-top"
         />

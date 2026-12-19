@@ -17,8 +17,9 @@ export const FULL_SCENES: StoryScene[] = [
     narrative:
       'Trần Trọng Kim khởi soạn Việt Nam Sử Lược bằng chữ quốc ngữ để mọi người Việt đều hiểu gốc ngọn vận hội trị loạn của nước nhà. Từ buổi bình minh Văn Lang đến buổi giao thời đầu thế kỷ XX, dòng chảy lịch sử hiện lên như tấm gương chung cổ hun đúc lòng tự cường dân tộc.',
     visualMode: 'artwork',
-    artworkSrc: '/images/eras/hero-dong-chay-su-viet.png',
+    artworkSrc: '/images/eras/hero-dong-chay-su-viet.webp',
     artworkAlt: 'Tranh thủy mặc núi non sông Hồng và hoa văn trống đồng Đông Sơn',
+    artworkFocus: '70% 45%',
     featuredEntityIds: [],
     audioMood: 'ambient',
     citation: {
@@ -44,6 +45,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-02-nuoc-viet-nam-dia-the.webp',
     artworkAlt: 'Tranh khắc gỗ dải non sông chữ S với núi non Bắc Bộ, Trường Sơn và đồng bằng châu thổ',
+    artworkFocus: '55% 45%',
     mapStage: 'van-lang',
     featuredEntityIds: ['kinh-duong-vuong'],
     audioMood: 'era-1',
@@ -68,8 +70,9 @@ export const FULL_SCENES: StoryScene[] = [
     narrative:
       'Từ Kinh Dương Vương dựng nước Xích Quỷ đến cuộc chia tay Lạc Long Quân – Âu Cơ đưa 50 con lên núi, 50 con xuống biển, 18 đời Hùng Vương đóng đô ở Phong Châu đã đặt nền Lạc hầu, Lạc tướng, truyền lại những huyền tích Phù Đổng Thiên Vương và Sơn Tinh – Thủy Tinh.',
     visualMode: 'artwork-map',
-    artworkSrc: '/images/eras/era-1-thuong-co.png',
+    artworkSrc: '/images/eras/era-1-thuong-co.webp',
     artworkAlt: 'Tranh khắc gỗ chim Lạc, thuyền rồng và Cổ Loa buổi bình minh Văn Lang',
+    artworkFocus: '52% 38%',
     mapStage: 'van-lang',
     featuredEntityIds: ['kinh-duong-vuong'],
     audioMood: 'era-1',
@@ -94,8 +97,9 @@ export const FULL_SCENES: StoryScene[] = [
     narrative:
       'Thục Phán xưng An Dương Vương, hợp nhất Văn Lang lập nước Âu Lạc và dời trung tâm về đồng bằng Phong Khê. Năm 255 TCN, nhà vua xây Loa Thành ba vòng xoáy trôn ốc gắn liền huyền tích nỏ thần Kim Quy trước khi sụp đổ bởi mưu kế hòa thân của Triệu Đà.',
     visualMode: 'territory-map',
-    artworkSrc: '/images/eras/scene-03-co-loa-citadel.png',
+    artworkSrc: '/images/eras/scene-03-co-loa-citadel.webp',
     artworkAlt: 'Thành Cổ Loa ba vòng xoáy trôn ốc và hào nước thời An Dương Vương',
+    artworkFocus: '50% 42%',
     mapStage: 'au-lac',
     featuredEntityIds: ['an-duong-vuong'],
     audioMood: 'era-1',
@@ -122,6 +126,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-05-phong-tuc-lac-viet.webp',
     artworkAlt: 'Tranh khắc gỗ sinh hoạt nông tang, trống đồng và phong tục cổ Giao Chỉ',
+    artworkFocus: '52% 48%',
     featuredEntityIds: ['trieu-vu-vuong'],
     audioMood: 'era-1',
     citation: {
@@ -147,6 +152,11 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-06-nha-trieu-nam-viet.webp',
     artworkAlt: 'Tranh thủy mặc cung thành cổ Phiên Ngung và thuyền chiến trên sông Lĩnh Nam',
+    artworkFocus: '58% 45%',
+    glossary: [
+      { term: 'tr. Tây-lịch', meaning: 'Trước Công nguyên (TCN), cách viết của Trần Trọng Kim.' },
+      { term: 'Giao-chỉ-bộ', meaning: 'Đơn vị hành chính nhà Hán đặt sau khi chiếm Nam Việt (gồm 9 quận).' },
+    ],
     mapStage: 'au-lac',
     featuredEntityIds: ['trieu-vu-vuong', 'an-duong-vuong'],
     audioMood: 'era-1',
@@ -175,8 +185,13 @@ export const FULL_SCENES: StoryScene[] = [
     narrative:
       'Nhà Tây Hán chia Nam Việt cũ thành 9 quận thuộc Giao Chỉ bộ, đặt thứ sử và thái thú cai trị song vẫn để Lạc hầu, Lạc tướng thế tập quản lý các bộ lạc bản xứ. Đầu thế kỷ I, hai thái thú Tích Quang và Nhâm Diên chú trọng khai hóa lễ nghĩa tại Giao Chỉ và Cửu Chân.',
     visualMode: 'territory-map',
-    artworkSrc: '/images/eras/scene-04-bac-thuoc-torch.png',
+    artworkSrc: '/images/eras/scene-04-bac-thuoc-torch.webp',
     artworkAlt: 'Ngọn đuốc khởi nghĩa sáng trên bến sông làng Việt cổ trong đêm Bắc thuộc',
+    artworkFocus: '62% 38%',
+    glossary: [
+      { term: 'Thái-thú / Thứ-sử', meaning: 'Quan đứng đầu một quận (thái thú) và quan thanh tra giám sát nhiều quận (thứ sử).' },
+      { term: 'Lạc tướng / Lạc hầu', meaning: 'Tầng lớp thủ lĩnh cha truyền con nối của người Việt cổ thời Hùng Vương.' },
+    ],
     mapStage: 'bac-thuoc',
     featuredEntityIds: ['trieu-vu-vuong'],
     audioMood: 'era-2',
@@ -203,6 +218,11 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-08-trung-nu-vuong.webp',
     artworkAlt: 'Tranh khắc gỗ Hai Bà Trưng phất cờ nghĩa bên dòng sông Hát và đoàn quân Mê Linh',
+    artworkFocus: '54% 32%',
+    glossary: [
+      { term: 'Mê-linh (Hạ-lôi)', meaning: 'Đất căn bản của Hai Bà Trưng, nay thuộc huyện Mê Linh (Hà Nội).' },
+      { term: 'Trưng-Trắc / Trưng-Nhị', meaning: 'Chính tả đầu thế kỷ XX thường dùng gạch nối giữa các âm tiết tên riêng.' },
+    ],
     featuredEntityIds: ['trung-nu-vuong'],
     audioMood: 'era-2',
     citation: {
@@ -228,6 +248,12 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-09-ba-trieu-cuoi-voi.webp',
     artworkAlt: 'Tranh khắc gỗ Bà Triệu mặc giáp vàng cưỡi voi trắng giữa núi rừng Cửu Chân',
+    artworkFocus: '62% 30%',
+    glossary: [
+      { term: 'cá tràng-kình', meaning: 'Cá voi lớn ngoài biển khơi — ẩn dụ thế lực ngoại xâm hung dữ.' },
+      { term: 'bể đông', meaning: 'Biển Đông (cách viết cổ của “biển”).' },
+      { term: 'tì-thiếp', meaning: 'Thân phận tôi đòi, hầu hạ kẻ khác.' },
+    ],
     featuredEntityIds: ['ba-trieu'],
     audioMood: 'era-2',
     citation: {
@@ -253,6 +279,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-10-ly-nam-de-van-xuan.webp',
     artworkAlt: 'Tranh thủy mặc đầm lầy lau sậy Dạ Trạch và thuyền độc mộc nghĩa quân Tiền Lý',
+    artworkFocus: '42% 42%',
     mapStage: 'bac-thuoc',
     featuredEntityIds: ['ly-nam-de', 'trieu-quang-phuc'],
     audioMood: 'era-2',
@@ -277,8 +304,9 @@ export const FULL_SCENES: StoryScene[] = [
     narrative:
       'Trải qua An Nam Đô hộ phủ nhà Đường với những cuộc khởi nghĩa Mai Hắc Đế (722), Phùng Hưng (791) và bước tự chủ họ Khúc (906), Dương Diên Nghệ, đến năm 938 Ngô Quyền cắm cọc gỗ bịt sắt dưới lòng sông Bạch Đằng đánh tan thủy quân Hoằng Tháo, kết thúc nghìn năm Bắc thuộc.',
     visualMode: 'tactical-battle',
-    artworkSrc: '/images/eras/era-3-bach-dang-dong-a.png',
+    artworkSrc: '/images/eras/era-3-bach-dang-dong-a.webp',
     artworkAlt: 'Cọc nhọn Bạch Đằng và chiến thuyền Đại Việt vượt sóng',
+    artworkFocus: '52% 45%',
     battleId: 'bach-dang-938',
     featuredEntityIds: ['mai-hac-de', 'phung-hung', 'khuc-thua-du', 'ngo-quyen'],
     audioMood: 'battle',
@@ -305,6 +333,8 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'dynasty-chart',
     artworkSrc: '/images/eras/scene-12-ket-qua-bac-thuoc.webp',
     artworkAlt: 'Tranh thủy mặc mái đình cổ, cuộn sách Nho – Phật – Lão và ánh bình minh tự chủ',
+    artworkFocus: '42% 45%',
+    dynastyFocus: { group: 'bac-thuoc', dynastyId: 'nha-tien-ly' },
     featuredEntityIds: ['ngo-quyen'],
     audioMood: 'era-2',
     citation: {
@@ -334,6 +364,8 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-13-nha-ngo-co-loa.webp',
     artworkAlt: 'Tranh khắc gỗ triều nghi Cổ Loa thời Tiền Ngô Vương và cờ hiệu các sứ quân',
+    artworkFocus: '40% 42%',
+    mapAsOfYear: 968,
     mapStage: 'dai-viet',
     featuredEntityIds: ['ngo-quyen'],
     audioMood: 'era-3',
@@ -360,6 +392,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-14-dinh-bo-linh-hoa-lu.webp',
     artworkAlt: 'Tranh khắc gỗ kinh thành Hoa Lư giữa núi đá vôi trùng điệp và cờ lau Đinh Bộ Lĩnh',
+    artworkFocus: '58% 42%',
     featuredEntityIds: ['dinh-tien-hoang'],
     audioMood: 'era-3',
     citation: {
@@ -385,6 +418,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-15-le-dai-hanh-pha-tong.webp',
     artworkAlt: 'Tranh khắc gỗ chiến thuyền và phục binh Lê Đại Hành phá quân Tống tại Chi Lăng',
+    artworkFocus: '52% 42%',
     featuredEntityIds: ['le-dai-hanh'],
     audioMood: 'era-3',
     citation: {
@@ -408,8 +442,9 @@ export const FULL_SCENES: StoryScene[] = [
     narrative:
       'Năm Thuận Thiên nguyên niên (1010), vua Lý Thái Tổ dời đô từ Hoa Lư ra thành Đại La, thấy điềm rồng vàng bay lên bèn đặt tên Thăng Long. Đến đời Lý Nhân Tông, thái úy Lý Thường Kiệt chủ động đánh Khâm – Liêm – Ung rồi dựng phòng tuyến sông Như Nguyệt (1077) bảo vệ vững chắc kinh đô.',
     visualMode: 'tactical-battle',
-    artworkSrc: '/images/eras/scene-06-thang-long-1010.png',
+    artworkSrc: '/images/eras/scene-06-thang-long-1010.webp',
     artworkAlt: 'Rồng vàng bay lên trên kinh thành Thăng Long bên sông Hồng năm 1010',
+    artworkFocus: '55% 32%',
     battleId: 'nhu-nguyet-1077',
     featuredEntityIds: ['ly-thai-to', 'ly-thuong-kiet'],
     audioMood: 'battle',
@@ -434,8 +469,9 @@ export const FULL_SCENES: StoryScene[] = [
     narrative:
       'Suốt 216 năm trị vì với 9 đời vua, nhà Lý mở rộng văn học, lập đền thờ Khổng Tử, vẽ quyển địa đồ An Nam quốc (1172) và được nhà Tống đổi phong An Nam Quốc Vương (1164). Đến cuối triều, vua Cao Tông – Huệ Tông suy nhược, quyền bính chuyển sang tay Trần Thủ Độ.',
     visualMode: 'territory-map',
-    artworkSrc: '/images/eras/scene-07-dai-viet-van-hien.png',
+    artworkSrc: '/images/eras/scene-07-dai-viet-van-hien.webp',
     artworkAlt: 'Kiến trúc văn hiến Đại Việt, cuộn sử cổ và hoa văn trống đồng',
+    artworkFocus: '50% 45%',
     mapStage: 'dai-viet',
     featuredEntityIds: ['ly-thai-to'],
     audioMood: 'era-3',
@@ -462,6 +498,8 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'dynasty-chart',
     artworkSrc: '/images/eras/scene-18-nha-tran-dong-bo-dau.webp',
     artworkAlt: 'Tranh thủy mặc bến sông Đông Bộ Đầu rực lửa chiến thuyền nhà Trần đẩy lui kỵ binh Mông Cổ',
+    artworkFocus: '50% 42%',
+    dynastyFocus: { group: 'thong-nhat', dynastyId: 'nha-tran' },
     featuredEntityIds: ['tran-thai-tong'],
     audioMood: 'era-3',
     citation: {
@@ -487,6 +525,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-19-hoi-nghi-dien-hong.webp',
     artworkAlt: 'Tranh khắc gỗ các bậc phụ lão và tướng sĩ Đại Việt giơ cao tay đồng lòng tại điện Diên Hồng',
+    artworkFocus: '50% 44%',
     featuredEntityIds: ['tran-quoc-tuan'],
     audioMood: 'era-3',
     citation: {
@@ -510,8 +549,9 @@ export const FULL_SCENES: StoryScene[] = [
     narrative:
       'Hốt Tất Liệt đình chiến dịch Nhật Bản để phục thù nhưng đoàn thuyền lương bị Trần Khánh Dư đốt rụi ở Vân Đồn. Thoát Hoan hết lương phải rút về, còn thủy quân Ô Mã Nhi bị Hưng Đạo Vương và Nguyễn Khoái lừa vào bãi cọc sông Bạch Đằng bắt sống, mở ra hội Thái bình diên yến.',
     visualMode: 'tactical-battle',
-    artworkSrc: '/images/eras/scene-09-bach-dang-1288.png',
+    artworkSrc: '/images/eras/scene-09-bach-dang-1288.webp',
     artworkAlt: 'Chiến thắng Bạch Đằng 1288 với bãi cọc nhọn và hạm đội Đại Việt vây kín cửa biển',
+    artworkFocus: '52% 45%',
     battleId: 'bach-dang-1288',
     featuredEntityIds: ['tran-quoc-tuan'],
     audioMood: 'battle',
@@ -537,6 +577,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-21-nha-tran-thuan-hoa.webp',
     artworkAlt: 'Tranh thủy mặc đoàn thuyền và núi Hải Vân vùng đất châu Ô châu Lý thời Trần',
+    artworkFocus: '60% 42%',
     mapStage: 'dai-viet',
     featuredEntityIds: ['tran-quoc-tuan'],
     audioMood: 'era-3',
@@ -563,6 +604,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-22-nha-tran-suy-vi.webp',
     artworkAlt: 'Tranh thủy mặc bóng tùng Chí Linh và trang tấu sớ Chu Văn An giữa chiều muộn Thăng Long',
+    artworkFocus: '42% 44%',
     featuredEntityIds: ['ho-quy-ly'],
     audioMood: 'era-3',
     citation: {
@@ -588,6 +630,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-23-nha-ho-tay-do.webp',
     artworkAlt: 'Tranh khắc gỗ cổng vòm đá lớn thành Tây Đô (Vĩnh Lộc) uy nghiêm dưới mây xám',
+    artworkFocus: '52% 42%',
     featuredEntityIds: ['ho-quy-ly'],
     audioMood: 'era-3',
     citation: {
@@ -613,6 +656,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-24-nha-hau-tran.webp',
     artworkAlt: 'Tranh thủy mặc chiến thuyền đêm Hậu Trần vượt sóng trên cửa biển Hóa Châu',
+    artworkFocus: '50% 48%',
     featuredEntityIds: [],
     audioMood: 'era-3',
     citation: {
@@ -638,6 +682,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-25-thuoc-nha-minh.webp',
     artworkAlt: 'Tranh khắc gỗ những cuộn thư cổ giữa tro tàn và bóng dân phu vùng núi Bắc Bộ',
+    artworkFocus: '40% 45%',
     featuredEntityIds: [],
     audioMood: 'era-3',
     citation: {
@@ -663,6 +708,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'tactical-battle',
     artworkSrc: '/images/eras/scene-26-khoi-nghia-lam-son.webp',
     artworkAlt: 'Tranh khắc gỗ nghĩa quân Lam Sơn và voi chiến giữa núi rừng hẻm ải Chi Lăng',
+    artworkFocus: '50% 45%',
     battleId: 'chi-lang-1427',
     featuredEntityIds: ['le-thai-to', 'nguyen-trai'],
     audioMood: 'battle',
@@ -688,7 +734,12 @@ export const FULL_SCENES: StoryScene[] = [
       'Lê Thái Tổ lên ngôi năm 1428 dựng nền thái bình và phép quân điền. Đến triều Lê Thánh Tông (1460–1497), Đại Việt đạt cực thịnh với 13 đạo thừa tuyên, Bộ luật Hồng Đức, Đại Việt Sử Ký của Ngô Sĩ Liên, Tao Đàn 28 vị và mở rộng bờ cõi phía Nam tới Phú Yên trước khi triều chính suy tàn sau năm 1505.',
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-27-le-thanh-tong-hong-duc.webp',
-    artworkAlt: 'Tranh khắc gỗ bia Tiến sĩ Văn Miếu, Tao Đàn và bản đồ cương vực thời Hồng Đức',
+    artworkAlt: 'Tranh khắc gỗ cung điện Hậu Lê, bậc thềm rồng đá Điện Kính Thiên và triều thần chầu thời thịnh thế Hồng Đức',
+    artworkFocus: '64% 44%',
+    glossary: [
+      { term: 'Vua Thái-tổ', meaning: 'Miếu hiệu của vua Lê Lợi (Lê Thái Tổ, người sáng lập nhà Hậu Lê).' },
+      { term: 'Đèo Cù Mông – núi Đá Bia', meaning: 'Mốc cương vực phía Nam năm 1471 (đạo Quảng Nam mở tới đèo Cù Mông / Thạch Bi Sơn thuộc Phú Yên).' },
+    ],
     mapStage: 'hong-duc-1471',
     featuredEntityIds: ['le-thai-to', 'nguyen-trai', 'le-thanh-tong'],
     audioMood: 'era-3',
@@ -719,6 +770,8 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'dynasty-chart',
     artworkSrc: '/images/eras/scene-28-le-trung-hung.webp',
     artworkAlt: 'Tranh thủy mặc điện Vạn Lại và hai ngọn cờ song hành trên dải sông núi phân tranh',
+    artworkFocus: '68% 44%',
+    dynastyFocus: { group: 'phan-tranh', dynastyId: 'le-trung-hung-trinh' },
     featuredEntityIds: ['mac-dang-dung', 'nguyen-hoang'],
     audioMood: 'era-4',
     citation: {
@@ -744,6 +797,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-29-nam-bac-trieu.webp',
     artworkAlt: 'Tranh khắc gỗ hai đạo quân đối trận qua sông Hồng giữa khói lửa Nam Bắc triều',
+    artworkFocus: '68% 44%',
     featuredEntityIds: ['mac-dang-dung', 'nguyen-binh-khiem'],
     audioMood: 'era-4',
     citation: {
@@ -769,6 +823,12 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-30-nguyen-hoang-thuan-hoa.webp',
     artworkAlt: 'Tranh thủy mặc đoàn thuyền và kỵ mã Nguyễn Hoàng vượt dãy Hoành Sơn vào Thuận Hóa',
+    artworkFocus: '68% 42%',
+    mapAsOfYear: 1600,
+    glossary: [
+      { term: 'Vua An-tông', meaning: 'Vua Lê Anh Tông (trị vì 1556–1573) thời Lê Trung Hưng.' },
+      { term: 'Thuận-hóa', meaning: 'Vùng đất từ Quảng Bình đến Thừa Thiên Huế, bàn đạp mở cõi Đàng Trong.' },
+    ],
     mapStage: 'trinh-nguyen',
     featuredEntityIds: ['nguyen-hoang', 'nguyen-binh-khiem'],
     audioMood: 'era-4',
@@ -795,6 +855,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-31-luy-thay-song-gianh.webp',
     artworkAlt: 'Tranh khắc gỗ thành lũy đất đá Lũy Thầy chạy dọc cửa Nhật Lệ và sông Gianh',
+    artworkFocus: '70% 46%',
     mapStage: 'trinh-nguyen',
     featuredEntityIds: ['dao-duy-tu', 'nguyen-hoang'],
     audioMood: 'era-4',
@@ -821,6 +882,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-32-phu-chua-trinh.webp',
     artworkAlt: 'Tranh khắc gỗ kiến trúc Phủ Chúa Trịnh uy nghi tại Thăng Long bên phố phường Đàng Ngoài',
+    artworkFocus: '72% 42%',
     featuredEntityIds: [],
     audioMood: 'era-4',
     citation: {
@@ -846,6 +908,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-33-mo-coi-phuong-nam.webp',
     artworkAlt: 'Tranh thủy mặc thuyền buồm và ruộng đồng khai khẩn dọc sông Tiền – sông Hậu Gia Định',
+    artworkFocus: '64% 48%',
     mapStage: 'nam-tien-gia-dinh',
     featuredEntityIds: ['nguyen-hoang'],
     audioMood: 'era-4',
@@ -872,6 +935,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-34-thuong-cang-hoi-an.webp',
     artworkAlt: 'Tranh thủy mặc thương cảng Hội An sầm uất với thuyền buồm Á – Âu neo đậu cửa sông',
+    artworkFocus: '64% 48%',
     featuredEntityIds: [],
     audioMood: 'era-4',
     citation: {
@@ -897,6 +961,11 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'tactical-battle',
     artworkSrc: '/images/eras/scene-35-rach-gam-xoai-mut.webp',
     artworkAlt: 'Tranh khắc gỗ chiến thuyền Tây Sơn phục kích khóa chặt sông Tiền trận Rạch Gầm – Xoài Mút',
+    artworkFocus: '66% 45%',
+    glossary: [
+      { term: 'Tiêm La / quân Tiêm', meaning: 'Nước Xiêm (Thái Lan ngày nay), cách phiên âm cổ trong Việt Nam Sử Lược.' },
+      { term: 'đường thượng đạo', meaning: 'Đường bộ men theo vùng núi cao, ngược với đường thủy.' },
+    ],
     battleId: 'rach-gam-1785',
     featuredEntityIds: ['quang-trung', 'gia-long'],
     audioMood: 'battle',
@@ -923,6 +992,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-36-tay-son-ra-bac.webp',
     artworkAlt: 'Tranh khắc gỗ đoàn thuyền Tây Sơn giương buồm tiến ra cửa Bắc Hà giữa sóng lớn',
+    artworkFocus: '68% 45%',
     featuredEntityIds: ['quang-trung'],
     audioMood: 'era-4',
     citation: {
@@ -948,6 +1018,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-37-hau-le-mat-ngoi.webp',
     artworkAlt: 'Tranh thủy mặc hoàng hôn buông xuống cổng thành cổ Thăng Long cuối thời Hậu Lê',
+    artworkFocus: '65% 42%',
     featuredEntityIds: ['quang-trung'],
     audioMood: 'era-4',
     citation: {
@@ -969,10 +1040,11 @@ export const FULL_SCENES: StoryScene[] = [
     title: 'Nhà Nguyễn Tây Sơn & Đại Thắng Đống Đa 1789',
     subtitle: 'Phần IV · Chương XI — Vua Quang Trung đại phá 20 vạn quân Thanh mùa xuân Kỷ Dậu',
     narrative:
-      'Lên ngôi Hoàng đế niên hiệu Quang Trung, Nguyễn Huệ chia 5 đạo quân xuất phát từ Tam Điệp đêm 30 Tết, hạ đồn Hà Hồi và dùng ván gỗ quấn rơm giấp nước phá tan đồn Ngọc Hồi – Đống Đa sáng mồng 5 Tết Kỷ Dậu (1789), quét sạch 20 vạn quân Tôn Sĩ Nghị rồi trọng dụng Nguyễn Thiệp, Ngô Thì Nhậm lo việc trị nước.',
+      'Lên ngôi Hoàng đế niên hiệu Quang Trung, Nguyễn Huệ chia 5 đạo quân xuất phát từ Tam Điệp đêm 30 Tết, hạ đồn Hà Hồi và dùng ván gỗ quấn rơm dấp nước phá tan đồn Ngọc Hồi – Đống Đa sáng mồng 5 Tết Kỷ Dậu (1789), quét sạch 20 vạn quân Tôn Sĩ Nghị rồi trọng dụng Nguyễn Thiệp, Ngô Thì Nhậm lo việc trị nước.',
     visualMode: 'tactical-battle',
     artworkSrc: '/images/eras/scene-38-quang-trung-dong-da.webp',
     artworkAlt: 'Tranh khắc gỗ tượng binh Tây Sơn và lá chắn rơm rạ xông phá đồn Ngọc Hồi bình minh Tết Kỷ Dậu',
+    artworkFocus: '65% 42%',
     battleId: 'ngoc-hoi-dong-da-1789',
     featuredEntityIds: ['quang-trung'],
     audioMood: 'battle',
@@ -999,6 +1071,11 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-39-nhat-thong-1802.webp',
     artworkAlt: 'Tranh thủy mặc đoàn chiến thuyền Nguyễn Vương giương buồm gió nồm ra Bắc thu non sông về một mối',
+    artworkFocus: '68% 48%',
+    glossary: [
+      { term: 'Thế Tổ Cao Hoàng', meaning: 'Miếu hiệu của vua Gia Long (Nguyễn Phúc Ánh, trị vì 1802–1820).' },
+      { term: 'Bắc Hà', meaning: 'Vùng đất từ sông Gianh trở ra Bắc (Đàng Ngoài cũ).' },
+    ],
     mapStage: 'nam-tien-gia-dinh',
     featuredEntityIds: ['gia-long'],
     audioMood: 'era-4',
@@ -1029,6 +1106,12 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-40-gia-long-kinh-thanh-hue.webp',
     artworkAlt: 'Tranh khắc gỗ Kinh thành Huế và lầu Ngọ Môn soi bóng sông Hương buổi đầu triều Nguyễn',
+    artworkFocus: '62% 44%',
+    mapAsOfYear: 1820,
+    glossary: [
+      { term: 'đế hiệu', meaning: 'Danh hiệu Hoàng đế chính thức khi lên ngôi trị vì cả nước.' },
+      { term: 'Phú Xuân', meaning: 'Kinh đô nhà Nguyễn bên sông Hương, nay là thành phố Huế.' },
+    ],
     mapStage: 'dai-nam-ba-ky',
     featuredEntityIds: ['gia-long'],
     audioMood: 'era-5',
@@ -1055,6 +1138,13 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'dynasty-chart',
     artworkSrc: '/images/eras/scene-41-minh-menh-cai-cach.webp',
     artworkAlt: 'Tranh thủy mặc điện Thái Hòa và án thư châu phê của vua Minh Mệnh với ấn triện son',
+    artworkFocus: '50% 42%',
+    dynastyFocus: { group: 'can-kim', dynastyId: 'trieu-nguyen-doc-lap' },
+    glossary: [
+      { term: 'Vua Thánh Tổ', meaning: 'Miếu hiệu của vua Minh Mệnh / Minh Mạng (Nguyễn Phúc Đảm, trị vì 1820–1841).' },
+      { term: 'Tổng đốc / Tuần phủ', meaning: 'Quan đứng đầu cấp tỉnh (Tổng đốc coi 2 tỉnh lớn; Tuần phủ coi 1 tỉnh).' },
+      { term: 'Bố chính / Án sát', meaning: 'Quan phụ trách tài chính – hành chính (Bố chính sứ) và hình luật – tư pháp (Án sát sứ) trong tỉnh.' },
+    ],
     featuredEntityIds: ['minh-menh'],
     audioMood: 'era-5',
     citation: {
@@ -1080,6 +1170,13 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-42-quoc-hieu-dai-nam.webp',
     artworkAlt: 'Tranh khắc gỗ bản đồ cương vực cổ trên lụa vàng cùng ấn đồng và la bàn hướng biển',
+    artworkFocus: '50% 45%',
+    mapAsOfYear: 1838,
+    glossary: [
+      { term: 'Vua Thánh Tổ', meaning: 'Miếu hiệu của vua Minh Mệnh, người đổi quốc hiệu thành Đại Nam (1838).' },
+      { term: 'Tiêm La', meaning: 'Nước Xiêm (Thái Lan ngày nay).' },
+      { term: 'nội thuộc', meaning: 'Xin sáp nhập chịu sự bảo hộ và quản lý hành chính của triều đình Đại Nam.' },
+    ],
     mapStage: 'dai-nam-ba-ky',
     featuredEntityIds: ['minh-menh'],
     audioMood: 'era-5',
@@ -1106,6 +1203,11 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-43-vua-thieu-tri.webp',
     artworkAlt: 'Tranh thủy mặc đình tạ trầm mặc bên sông Hương dưới màn sương triều Thiệu Trị',
+    artworkFocus: '68% 45%',
+    glossary: [
+      { term: 'Vua Hiến Tổ', meaning: 'Miếu hiệu của vua Thiệu Trị (Nguyễn Phúc Miên Tông, trị vì 1841–1847).' },
+      { term: 'Vua Thánh Tổ', meaning: 'Miếu hiệu của vua Minh Mệnh (vua cha của Thiệu Trị).' },
+    ],
     featuredEntityIds: ['nguyen-tri-phuong'],
     audioMood: 'era-5',
     citation: {
@@ -1131,6 +1233,10 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-44-vua-tu-duc-khiem-lang.webp',
     artworkAlt: 'Tranh thủy mặc hồ sen và rừng thông tĩnh lặng quanh Khiêm Lăng cố đô Huế',
+    artworkFocus: '64% 45%',
+    glossary: [
+      { term: 'Ngự Chế Thi Văn', meaning: 'Các tập thơ văn do chính nhà vua (Tự Đức) sáng tác và cho khắc in.' },
+    ],
     featuredEntityIds: ['tu-duc'],
     audioMood: 'era-5',
     citation: {
@@ -1156,6 +1262,11 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-45-khoa-cu-nho-hoc.webp',
     artworkAlt: 'Tranh khắc gỗ lều chõng trường thi Hương xưa bên lũy tre làng và đồng ruộng Việt Nam',
+    artworkFocus: '52% 46%',
+    glossary: [
+      { term: 'Hương ước', meaning: 'Bộ quy ước lệ làng tự quản của cộng đồng nông thôn Việt Nam xưa.' },
+      { term: 'Sĩ – Nông – Công – Thương', meaning: 'Bốn tầng lớp xã hội truyền thống: trí thức, nông dân, thợ thủ công và thương nhân.' },
+    ],
     featuredEntityIds: ['tu-duc'],
     audioMood: 'era-5',
     citation: {
@@ -1181,6 +1292,11 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-46-da-nang-gia-dinh-1858.webp',
     artworkAlt: 'Tranh khắc gỗ pháo đài đất cổ bên vịnh Đà Nẵng đối diện chiến hạm hơi nước ngoài khơi',
+    artworkFocus: '56% 44%',
+    glossary: [
+      { term: 'I Pha Nho', meaning: 'Nước Tây Ban Nha (phiên âm tiếng Pháp “Espagne” đầu thế kỷ XX).' },
+      { term: 'Thành An Hải / Tôn Hải', meaning: 'Hai pháo đài phòng thủ ven vịnh Đà Nẵng (nay thuộc Sơn Trà và Hải Châu).' },
+    ],
     mapStage: 'dai-nam-ba-ky',
     featuredEntityIds: ['nguyen-tri-phuong', 'tu-duc'],
     audioMood: 'era-5',
@@ -1207,6 +1323,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-47-bien-dong-bac-ky.webp',
     artworkAlt: 'Tranh thủy mặc đồi núi trung du Bắc Kỳ mù sương và ánh lửa đồn binh giữ ải',
+    artworkFocus: '58% 48%',
     featuredEntityIds: ['tu-duc'],
     audioMood: 'era-5',
     citation: {
@@ -1232,6 +1349,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-48-nguyen-tri-phuong-1873.webp',
     artworkAlt: 'Tranh khắc gỗ cổng thành cổ Hà Nội năm 1873 giữa làn khói súng và bóng vị lão thần',
+    artworkFocus: '66% 42%',
     featuredEntityIds: ['nguyen-tri-phuong'],
     audioMood: 'era-5',
     citation: {
@@ -1257,6 +1375,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-49-hoa-uoc-giap-tuat.webp',
     artworkAlt: 'Tranh thủy mặc bàn nghị sự với cuộn hòa ước đóng dấu son và chiếc bút lông gãy',
+    artworkFocus: '50% 46%',
     featuredEntityIds: ['tu-duc'],
     audioMood: 'era-5',
     citation: {
@@ -1282,6 +1401,12 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-50-hoang-dieu-ha-noi-1882.webp',
     artworkAlt: 'Tranh khắc gỗ tường thành Hà Nội trong cơn giông bão năm 1882 và ngọn cờ rủ trên vọng lâu',
+    artworkFocus: '34% 38%',
+    glossary: [
+      { term: 'Tối hậu thư', meaning: 'Công hàm đặt hạn chót buộc đối phương chấp nhận yêu sách, nếu không sẽ nổ súng.' },
+      { term: 'Đồn Thủy', meaning: 'Khu nhượng địa quân sự của Pháp bên bờ sông Hồng (khu vực Bệnh viện 108 Hà Nội ngày nay).' },
+      { term: 'Vua Dực Tông', meaning: 'Miếu hiệu của vua Tự Đức (trị vì 1847–1883).' },
+    ],
     featuredEntityIds: ['hoang-dieu'],
     audioMood: 'era-5',
     citation: {
@@ -1307,6 +1432,11 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'territory-map',
     artworkSrc: '/images/eras/scene-51-cua-thuan-an-1883.webp',
     artworkAlt: 'Tranh thủy mặc sóng dữ cửa biển Thuận An và pháo đài Trấn Hải dưới bầu trời u ám 1883',
+    artworkFocus: '52% 48%',
+    glossary: [
+      { term: 'Vua Dực Tông', meaning: 'Miếu hiệu của vua Tự Đức; sau khi ông mất (1883), triều đình mất quyền tự chủ.' },
+      { term: 'Chế độ bảo hộ', meaning: 'Hình thức cai trị thực dân giữ lại bộ máy triều đình bản xứ nhưng quyền quyết định thuộc Pháp (Bắc Kỳ, Trung Kỳ).' },
+    ],
     mapStage: 'dai-nam-ba-ky',
     featuredEntityIds: ['phan-dinh-phung'],
     audioMood: 'era-5',
@@ -1333,6 +1463,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-52-chien-tranh-phap-thanh.webp',
     artworkAlt: 'Tranh thủy mặc hẻm núi đá vôi biên giới Bắc Lệ – Lạng Sơn trong màn khói lửa năm 1884',
+    artworkFocus: '50% 46%',
     featuredEntityIds: [],
     audioMood: 'era-5',
     citation: {
@@ -1358,6 +1489,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-53-chieu-can-vuong-ham-nghi.webp',
     artworkAlt: 'Tranh khắc gỗ đoàn rước vua Hàm Nghi cầm đuốc leo đèo núi Trường Sơn đêm Chiếu Cần Vương',
+    artworkFocus: '52% 48%',
     featuredEntityIds: ['phan-dinh-phung'],
     audioMood: 'era-5',
     citation: {
@@ -1383,6 +1515,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-54-vu-quang-yen-the.webp',
     artworkAlt: 'Tranh khắc gỗ chiến lũy tre rừng đại ngàn Vũ Quang và Yên Thế trong sương sớm',
+    artworkFocus: '44% 45%',
     featuredEntityIds: ['phan-dinh-phung'],
     audioMood: 'era-5',
     citation: {
@@ -1408,6 +1541,7 @@ export const FULL_SCENES: StoryScene[] = [
     visualMode: 'artwork',
     artworkSrc: '/images/eras/scene-55-cau-long-bien-can-kim.webp',
     artworkAlt: 'Tranh thủy mặc cầu sắt lớn vắt qua sông Hồng buổi giao thời đầu thế kỷ XX',
+    artworkFocus: '56% 48%',
     featuredEntityIds: [],
     audioMood: 'era-5',
     citation: {
@@ -1431,8 +1565,9 @@ export const FULL_SCENES: StoryScene[] = [
     narrative:
       'Khép lại 53 chương Việt Nam Sử Lược, Trần Trọng Kim ví việc chép sử như dệt tấm lụa lớn của dòng dõi Hồng Lạc: phải giữ lấy điều hay của cha ông, bỏ điều hủ bại, học điều hay của nhân loại để tiến cùng thế giới mà không hòa tan bản sắc. Phía dưới là trọn bộ 26 thư tịch kê cứu nguyên bản.',
     visualMode: 'epilogue',
-    artworkSrc: '/images/eras/scene-10-det-lua-su-nam.png',
+    artworkSrc: '/images/eras/scene-10-det-lua-su-nam.webp',
     artworkAlt: 'Khung cửi cổ dệt dải lụa vàng đồng hóa thành non sông Việt Nam',
+    artworkFocus: '42% 52%',
     featuredEntityIds: [],
     audioMood: 'ambient',
     citation: {

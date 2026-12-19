@@ -1,6 +1,8 @@
 export type ThemeMode = 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'dcsv_theme_v1';
+/** Default circular View Transition duration (synced with globals.css --theme-vt-duration: 520ms). */
+export const THEME_TRANSITION_DURATION_MS = 520;
 
 interface ViewTransitionLike {
   finished?: Promise<unknown>;
